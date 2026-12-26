@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import {
   BookOpen,
+  BedDouble,
   Check,
   Clock3,
   FileText,
@@ -14,6 +15,7 @@ import {
   Landmark,
   Leaf,
   MapPin,
+  MessageCircle,
   Phone,
   Play,
   Send,
@@ -638,6 +640,7 @@ function EnquiryForm({ contact = false }: { contact?: boolean }) {
         email: form.get('email'),
         phone: form.get('phone'),
         grade: form.get('grade'),
+        admission_option: form.get('admission_option'),
         message: form.get('message'),
       }),
     });
@@ -664,6 +667,15 @@ function EnquiryForm({ contact = false }: { contact?: boolean }) {
               <option>Primary</option>
               <option>Secondary</option>
               <option>Quranic education</option>
+            </select>
+          </label>
+        )}
+        {!contact && (
+          <label>Admission option
+            <select name="admission_option" defaultValue="">
+              <option value="" disabled>Select an option</option>
+              <option>Boarding education</option>
+              <option>Non-boarding education</option>
             </select>
           </label>
         )}
@@ -719,6 +731,16 @@ function AdmissionsPage({ content, groups }: { content: Content; groups: ItemGro
           </div>
           <div className="admissions-side-image arch-frame">
             <Image src={t('sidebar_image', '/admissions-banner.webp')} alt="Students at Jamia Suffa" fill sizes="(max-width: 800px) 100vw, 40vw" />
+          </div>
+        </div>
+      </section>
+
+      <section className="section patterned-section">
+        <div className="shell">
+          <SectionHeading kicker="Choose the right route" title="Boarding or" accent="non-boarding?" intro="Tell us which option you are considering and the academy team can explain the next step." />
+          <div className="admission-options-grid">
+            <article><BedDouble size={23} /><h3>Boarding education</h3><p>Ask about residential accommodation, meals, daily routines, supervision, study support and Deeni tarbiyat.</p><Link className="button button-dark" href="/boarding">Learn about boarding</Link></article>
+            <article><Users size={23} /><h3>Non-boarding education</h3><p>Ask about the day-school option for students who return home after their academy day.</p><a className="button button-outline" href="#enquiry">Enquire for non-boarding</a></article>
           </div>
         </div>
       </section>
@@ -795,6 +817,7 @@ function ContactPage({ content, settings }: { content: Content; settings: SiteSe
                 <div><strong>Website</strong><a href={contact.website} target="_blank" rel="noreferrer">{contact.website}</a></div>
               </div>
             )}
+            <a className="contact-whatsapp" href={`https://wa.me/${contact.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><MessageCircle size={20} /><span><strong>WhatsApp</strong>Message the academy team</span></a>
           </div>
           <div className="map-card">
             <div className="map-card-art">

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Bell,
+  BedDouble,
   BookOpen,
   ChevronDown,
   ChevronRight,
@@ -55,6 +56,8 @@ const pageIcons: Record<PageSlug, typeof Home> = {
   programs: GraduationCap,
   gallery: ImageIcon,
   admissions: Landmark,
+  boarding: BedDouble,
+  'campus-facilities': Landmark,
   contact: MessageSquareText,
 };
 

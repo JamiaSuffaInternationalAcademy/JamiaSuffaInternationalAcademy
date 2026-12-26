@@ -98,6 +98,8 @@ const PAGE_DESCRIPTIONS: Record<PageSlug, string> = {
   programs: 'Program cards shown on the Programs page and homepage.',
   gallery: 'Photos and videos shown in the academy gallery.',
   admissions: 'Admission highlights, eligibility, application steps and required documents.',
+  boarding: 'Residential boarding, boarding/non-boarding options and students’ daily life.',
+  'campus-facilities': 'Hostel, classrooms, dining, library, prayer, study and daily-life facilities.',
   contact: 'Contact page hero and form copy, plus contact details in Website Settings.',
 };
 
@@ -229,6 +231,46 @@ const SECTION_CONFIGS: Record<string, SectionConfig> = {
     titleLabel: 'Document',
     bodyLabel: 'Note (optional)',
     meta: [ICON_META_FIELD],
+  },
+  boarding_options: {
+    description: 'Boarding and non-boarding education options shown on the boarding journey.',
+    titleLabel: 'Option name',
+    bodyLabel: 'Option description',
+    meta: [ICON_META_FIELD, { key: 'href', label: 'CTA link', placeholder: '/admissions#enquiry' }],
+  },
+  boarding_facilities: {
+    description: 'Residential accommodation, meals, care, supervision and tarbiyat cards.',
+    titleLabel: 'Facility name',
+    bodyLabel: 'Facility description',
+    mediaLabel: 'Facility image',
+    meta: [ICON_META_FIELD, { key: 'alt', label: 'Image alt text' }],
+  },
+  boarding_daily_life: {
+    description: 'The routines and support that shape students’ daily life.',
+    titleLabel: 'Daily-life activity',
+    bodyLabel: 'Description',
+    mediaLabel: 'Optional image',
+    meta: [ICON_META_FIELD, { key: 'time', label: 'Time / period' }],
+  },
+  admission_options: {
+    description: 'Admission routes parents can choose between.',
+    titleLabel: 'Admission option',
+    bodyLabel: 'Option description',
+    meta: [ICON_META_FIELD, { key: 'href', label: 'CTA link', placeholder: '#enquiry' }],
+  },
+  campus_facilities: {
+    description: 'Dedicated cards for hostel, classrooms, dining, library, prayer and study facilities.',
+    titleLabel: 'Facility name',
+    bodyLabel: 'Facility description',
+    mediaLabel: 'Facility photograph',
+    meta: [ICON_META_FIELD, { key: 'alt', label: 'Image alt text' }],
+  },
+  campus_daily_life: {
+    description: 'Students’ daily life and learning environment cards.',
+    titleLabel: 'Daily-life section',
+    bodyLabel: 'Description',
+    mediaLabel: 'Optional photograph',
+    meta: [ICON_META_FIELD, { key: 'alt', label: 'Image alt text' }],
   },
 };
 
@@ -559,6 +601,8 @@ function ContentManagerWorkspace({ slug }: { slug: PageSlug }) {
   const [editor, setEditor] = useState<{ section: string; item?: ContentItem } | null>(null);
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [ordering, setOrdering] = useState(false);
+  const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
+  const [dragOverItemId, setDragOverItemId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -731,6 +775,45 @@ function ContentManagerWorkspace({ slug }: { slug: PageSlug }) {
         const found = updates.find((update) => update.id === entry.id);
         return found ? { ...entry, sort_order: found.sort_order } : entry;
       }));
+      router.refresh();
+    } catch {
+      toastError('Order could not be updated.');
+    } finally {
+      setOrdering(false);
+    }
+  }
+
+  async function dropItem(section: string, targetItem: ContentItem) {
+    if (!draggedItemId || draggedItemId === targetItem.id) return;
+    const sorted = sectionItems
+      .filter((entry) => entry.section === section)
+      .sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at));
+    const from = sorted.findIndex((entry) => entry.id === draggedItemId);
+    const to = sorted.findIndex((entry) => entry.id === targetItem.id);
+    if (from < 0 || to < 0) return;
+    const reordered = [...sorted];
+    const [moved] = reordered.splice(from, 1);
+    reordered.splice(to, 0, moved);
+    const updates = reordered.map((entry, position) => ({ id: entry.id, sort_order: position + 1 }));
+    setDraggedItemId(null);
+    setDragOverItemId(null);
+    setOrdering(true);
+    try {
+      const response = await fetch('/api/admin/content', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: updates }),
+      });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) {
+        toastError(result.error || 'Order could not be updated.');
+        return;
+      }
+      setItems((current) => current.map((entry) => {
+        const found = updates.find((update) => update.id === entry.id);
+        return found ? { ...entry, sort_order: found.sort_order } : entry;
+      }));
+      success('Content order updated.');
       router.refresh();
     } catch {
       toastError('Order could not be updated.');
@@ -951,7 +1034,15 @@ function ContentManagerWorkspace({ slug }: { slug: PageSlug }) {
                         .slice(0, 3)
                         .map((field) => `${field.label}: ${metaString(item, field.key)}`);
                       return (
-                        <li className={`admin-item${item.is_visible ? '' : ' is-hidden'}`} key={item.id}>
+                        <li
+                          className={`admin-item${item.is_visible ? '' : ' is-hidden'}${dragOverItemId === item.id ? ' is-drag-target' : ''}`}
+                          key={item.id}
+                          draggable={!ordering}
+                          onDragStart={() => setDraggedItemId(item.id)}
+                          onDragOver={(event) => { event.preventDefault(); setDragOverItemId(item.id); }}
+                          onDrop={(event) => { event.preventDefault(); void dropItem(section, item); }}
+                          onDragEnd={() => { setDraggedItemId(null); setDragOverItemId(null); }}
+                        >
                           <div className="admin-item-main">
                             <div className="admin-item-thumb">
                               {item.media_url ? (

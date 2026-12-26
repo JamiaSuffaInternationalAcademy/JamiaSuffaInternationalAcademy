@@ -8,6 +8,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   BookOpen,
+  BedDouble,
   Check,
   Clock3,
   FileText,
@@ -18,6 +19,7 @@ import {
   ShieldCheck,
   Sparkles,
   Trophy,
+  Utensils,
   Users,
   X,
   type LucideIcon,
@@ -111,6 +113,10 @@ const fallbackTestimonials = [
   { name: 'Dunyawi learning', quote: 'Modern academic learning that builds understanding, curiosity and confidence.', image: '/logo-Photoroom.png', role: 'Modern academics' },
   { name: 'Holistic growth', quote: 'A purposeful environment for moral development, character and service.', image: '/logo-Photoroom.png', role: 'Character development' },
 ];
+
+function isPlaceholderText(value: string) {
+  return /jsdfha|test(ing)?/i.test(value);
+}
 
 const GalleryCarousel = dynamic(() => import('./ui/gallery-carousel'), {
   ssr: false,
@@ -209,7 +215,7 @@ export default function AcademyLanding({
       }));
 
   const testimonials = groups.testimonials?.length
-    ? groups.testimonials.map((item) => ({
+    ? groups.testimonials.filter((item) => !isPlaceholderText(`${item.title} ${item.body}`)).map((item) => ({
         key: item.id,
         name: item.title,
         quote: item.body,
@@ -388,6 +394,24 @@ export default function AcademyLanding({
                   <div key={key}><Icon size={19} /><span className="facility-copy"><strong>{title}</strong>{body && <small>{body}</small>}</span><Check size={15} /></div>
                 ))}
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="boarding" className="section boarding-home-section">
+          <div className="shell boarding-home-grid">
+            <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="boarding-home-image arch-frame">
+              <Image src={contentText(content, 'boarding_image', '/campus-entrance.webp')} alt="Jamia Suffa academy campus entrance" fill sizes="(max-width: 800px) 100vw, 48vw" />
+            </motion.div>
+            <div>
+              <SectionHeading kicker="Boarding and non-boarding" title="One academy, two ways to" accent="belong." />
+              <p className="section-lead">Families can ask about residential boarding or choose a non-boarding school day. Both options share the same Deeni and Dunyawi educational approach, disciplined routines and supportive environment.</p>
+              <div className="boarding-home-options">
+                <div><BedDouble size={20} /><span><strong>Residential boarding</strong>Accommodation, meals, study routines, supervision and Deeni tarbiyat within the academy environment.</span></div>
+                <div><Users size={20} /><span><strong>Non-boarding education</strong>Day-school learning for students who return home after their academy day.</span></div>
+                <div><Utensils size={20} /><span><strong>Everyday wellbeing</strong>Learning, worship, personal care and respectful community life working together.</span></div>
+              </div>
+              <div className="hero-actions"><a className="button button-dark" href="/boarding">Explore boarding</a><a className="button button-outline" href="/campus-facilities">View campus facilities</a></div>
             </div>
           </div>
         </section>

@@ -1,6 +1,6 @@
 import { siteConfig } from '@/lib/site-config';
 
-export const PAGE_SLUGS = ['home', 'about-us', 'academics', 'programs', 'gallery', 'admissions', 'contact'] as const;
+export const PAGE_SLUGS = ['home', 'about-us', 'academics', 'programs', 'gallery', 'admissions', 'boarding', 'campus-facilities', 'contact'] as const;
 export type PageSlug = (typeof PAGE_SLUGS)[number];
 
 export const PAGE_LABELS: Record<PageSlug, string> = {
@@ -10,6 +10,8 @@ export const PAGE_LABELS: Record<PageSlug, string> = {
   programs: 'Programs',
   gallery: 'Gallery',
   admissions: 'Admissions',
+  boarding: 'Residential Boarding',
+  'campus-facilities': 'Campus & Facilities',
   contact: 'Contact',
 };
 
@@ -31,6 +33,12 @@ export const SECTION_LABELS: Record<string, string> = {
   eligibility: 'Eligibility criteria',
   steps: 'Application steps',
   documents: 'Required documents',
+  boarding_options: 'Boarding options',
+  boarding_facilities: 'Boarding facilities',
+  boarding_daily_life: 'Students\' daily life',
+  admission_options: 'Admission options',
+  campus_facilities: 'Campus facilities',
+  campus_daily_life: 'Campus daily life',
 };
 
 export const PAGE_SECTIONS: Record<PageSlug, string[]> = {
@@ -39,7 +47,9 @@ export const PAGE_SECTIONS: Record<PageSlug, string[]> = {
   academics: ['methodology', 'subjects', 'objectives', 'schedule'],
   programs: ['programs'],
   gallery: ['gallery'],
-  admissions: ['highlights', 'eligibility', 'steps', 'documents'],
+  admissions: ['highlights', 'eligibility', 'steps', 'documents', 'admission_options'],
+  boarding: ['boarding_options', 'boarding_facilities', 'boarding_daily_life'],
+  'campus-facilities': ['campus_facilities', 'campus_daily_life'],
   contact: [],
 };
 
@@ -240,22 +250,22 @@ export function mergeSettings(raw: unknown): SiteSettings {
 
 export type PageContentValue = string | boolean | number;
 
-export const DEFAULT_PAGE_CONTENT: Record<PageSlug, Record<string, PageContentValue>> = {
+export const DEFAULT_PAGE_CONTENT: Record<string, Record<string, PageContentValue>> = {
   home: {
     hero_kicker: 'An academy for Deeni & Dunyawi education',
-    hero_title: 'Nurturing knowledge. Building character.',
-    hero_accent: 'Inspiring futures.',
-    hero_intro: 'A centre of quality education rooted in Islamic values and modern academic learning.',
+    hero_title: 'Deeni and Dunyawi education',
+    hero_accent: 'with purpose.',
+    hero_intro: 'Jamia Suffa is an Islamic educational academy where students learn, worship and grow in a disciplined, nurturing environment — with boarding and non-boarding options.',
     hero_image: '/hero-campus-students.webp',
     hero_cta_primary_label: 'Apply Now',
     hero_cta_primary_href: '/admissions#enquiry',
     hero_cta_secondary_label: 'Admissions Open',
     hero_cta_secondary_href: '#admissions',
     about_kicker: 'About the academy',
-    about_title: 'Jamia Suffa',
-    about_accent: 'International Academy',
+    about_title: 'An Islamic educational academy',
+    about_accent: 'for the whole student.',
     about_body:
-      'Jamia Suffa International Academy, run by Bring Smile Trust in New Delhi, brings Deeni and Dunyawi education together. Students develop a strong Islamic foundation alongside modern academic knowledge, moral values and the confidence to contribute positively to society.',
+      'Jamia Suffa International Academy brings Deeni and Dunyawi education together. Students are supported through Islamic learning, modern academics, disciplined routines, moral tarbiyat and a caring educational environment.',
     about_image: '/about-academy-library-quran.webp',
     vision:
       'To be a leading centre of Deeni and Dunyawi education where faith, knowledge, character and holistic development grow together.',
@@ -272,6 +282,7 @@ export const DEFAULT_PAGE_CONTENT: Record<PageSlug, Record<string, PageContentVa
     facilities_intro:
       'Our campus spaces are arranged to support learning, worship, reflection and healthy activity.',
     facilities_image: '/campus-facilities.webp',
+    boarding_image: '/campus-entrance.webp',
     gallery_kicker: 'Explore our spaces',
     gallery_title: 'A Glimpse of Our',
     gallery_accent: 'Campus Life',
@@ -435,6 +446,22 @@ export const DEFAULT_PAGE_CONTENT: Record<PageSlug, Record<string, PageContentVa
     form_title: 'Send us a',
     form_accent: 'message.',
   },
+};
+
+// Dedicated CMS pages use the same editable page-content contract as the original pages.
+DEFAULT_PAGE_CONTENT.boarding = {
+  hero_kicker: 'Residential boarding facility',
+  hero_title: 'A place to learn, live and grow',
+  hero_accent: 'with purpose.',
+  hero_intro: 'A supportive residential environment where Deeni and Dunyawi education, daily routines, meals, personal care and moral tarbiyat come together.',
+  hero_image: '/campus-entrance.webp',
+};
+DEFAULT_PAGE_CONTENT['campus-facilities'] = {
+  hero_kicker: 'Campus and facilities',
+  hero_title: 'Spaces that support',
+  hero_accent: 'the whole student.',
+  hero_intro: 'Explore the classrooms, hostel, library, prayer, dining and study spaces that shape Jamia Suffa’s educational environment.',
+  hero_image: '/campus-facilities.webp',
 };
 
 export function getPageContent(pageSlug: string, content: Record<string, unknown> | null | undefined): Record<string, PageContentValue> {

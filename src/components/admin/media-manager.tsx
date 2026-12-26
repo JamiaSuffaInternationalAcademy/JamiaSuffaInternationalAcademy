@@ -75,12 +75,12 @@ export default function MediaManager() {
         const form = new FormData();
         form.append('file', file);
         const response = await fetch('/api/admin/media', { method: 'POST', body: form });
-        const result = await response.json() as { data?: MediaAsset; error?: string };
+        const result = await response.json() as { data?: MediaAsset; error?: string; duplicate?: boolean };
         if (!response.ok || !result.data) {
           toastError(result.error || `${file.name} could not be uploaded.`);
         } else {
-          setAssets((current) => [result.data as MediaAsset, ...current]);
-          success(`${file.name} uploaded to ImageKit.`);
+          setAssets((current) => current.some((asset) => asset.id === result.data?.id) ? current : [result.data as MediaAsset, ...current]);
+          success(result.duplicate ? `${file.name} is already in the media library.` : `${file.name} uploaded to ImageKit.`);
         }
       }
     } catch {

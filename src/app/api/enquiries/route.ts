@@ -23,7 +23,9 @@ export async function POST(request: Request) {
     const email = readEmail(body.email);
     const phone = readText(body.phone, 'Phone number', 40);
     const grade = readText(body.grade, 'Grade', 80, false);
-    const message = readText(body.message, 'Message', 3000);
+    const admissionOption = readText(body.admission_option, 'Admission option', 80, false);
+    const submittedMessage = readText(body.message, 'Message', 3000);
+    const message = admissionOption ? `Admission option: ${admissionOption}\n\n${submittedMessage}` : submittedMessage;
 
     const supabase = await getSupabaseServerClient();
     const { error } = await supabase.from('enquiries').insert({ kind, name, email, phone, grade, message, status: 'new' });

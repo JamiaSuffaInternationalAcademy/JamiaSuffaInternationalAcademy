@@ -21,7 +21,11 @@ function brandTail(settings: SiteSettings) {
 
 export function SiteHeader({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
   const [open, setOpen] = useState(false);
-  const links = settings.navbar.links;
+  const links = Array.from(new Map([
+    ...settings.navbar.links,
+    { label: 'Campus & Facilities', href: '/campus-facilities' },
+    { label: 'Boarding', href: '/boarding' },
+  ].map((link) => [link.href, link])).values());
   const tail = brandTail(settings);
 
   return (
@@ -52,7 +56,11 @@ export function SiteHeader({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
 }
 
 export function SiteFooter({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
-  const links = settings.navbar.links;
+  const links = Array.from(new Map([
+    ...settings.navbar.links,
+    { label: 'Campus & Facilities', href: '/campus-facilities' },
+    { label: 'Boarding', href: '/boarding' },
+  ].map((link) => [link.href, link])).values());
   const socials = [
     { label: 'Instagram', href: settings.socials.instagram, Icon: Camera },
     { label: 'Facebook', href: settings.socials.facebook, Icon: ThumbsUp },

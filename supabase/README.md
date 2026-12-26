@@ -1,15 +1,7 @@
-# Supabase setup
+# Supabase migrations
 
-1. Open the Supabase SQL editor for the configured project.
-2. Run the SQL migrations in `migrations/` in filename order, including `202612260002_cms_api_grants.sql`.
-3. Create an administrator in Supabase Authentication with email and password.
-4. Add that user to `public.admin_profiles` from the SQL editor:
+In the Supabase dashboard, open **SQL Editor**, create a new query, paste the contents of the migrations in filename order, and click **Run**. Run `202612270003_admin_boarding_cms.sql` after the existing `202612270001_media_library_sync.sql` and `202612270002_content_cleanup_and_boarding.sql` files.
 
-```sql
-insert into public.admin_profiles (id, role, display_name)
-values ('<auth-user-uuid>', 'admin', 'Academy administrator');
-```
+The third migration is additive: it expands the existing page and section constraints, seeds the Residential Boarding, Campus & Facilities, homepage boarding options, and Admissions option records only when they do not already exist, and adds the public ordering index. It does not remove existing media or content records.
 
-The migration enables RLS. Public visitors can read only published pages and visible content items, and can insert only new enquiries. Content, media, and enquiry management require an authenticated `admin_profiles` record.
-
-The application uses the existing environment variable names from `.env`. The publishable Supabase key is mapped to `NEXT_PUBLIC_SUPABASE_ANON_KEY` at build time; `SUPABASE_Secret_key`, `Direct_connection_str`, and `IMAGEKIT_PRIVATE_KEY` are never sent to browser code.
+After running it, sign in to `/admin/content`. The new pages and sections will be available in the sidebar and page tabs. Use the page publish checkbox to control page visibility, each item’s visibility checkbox to control individual cards, and drag an item to another position to persist its display order.
