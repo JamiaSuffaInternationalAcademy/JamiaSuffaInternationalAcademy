@@ -2,21 +2,22 @@
 
 import Image from 'next/image';
 import { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { A11y, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperInstance } from 'swiper';
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
-type GalleryItem = {
+export type GalleryCarouselItem = {
   src: string;
   alt: string;
+  mediaType?: 'image' | 'video';
 };
 
 type GalleryCarouselProps = {
-  items: GalleryItem[];
-  onSelect: (item: GalleryItem) => void;
+  items: GalleryCarouselItem[];
+  onSelect: (item: GalleryCarouselItem) => void;
 };
 
 export default function GalleryCarousel({ items, onSelect }: GalleryCarouselProps) {
@@ -32,8 +33,8 @@ export default function GalleryCarousel({ items, onSelect }: GalleryCarouselProp
 
   return (
     <div className="gallery-carousel-frame">
-      <button className="gallery-carousel-button gallery-carousel-prev" type="button" aria-label="Show previous campus image" disabled={isBeginning} onClick={() => swiperRef.current?.slidePrev()}>
-        <ChevronLeft size={20} />
+      <button className="gallery-carousel-button gallery-carousel-prev" type="button" aria-label="Show previous campus media" disabled={isBeginning} onClick={() => swiperRef.current?.slidePrev()}>
+        <ChevronLeft size={22} aria-hidden="true" />
       </button>
       <Swiper
         className="gallery-swiper"
@@ -50,16 +51,23 @@ export default function GalleryCarousel({ items, onSelect }: GalleryCarouselProp
           1280: { slidesPerView: 3, spaceBetween: 20 },
         }}
       >
-        {items.map((item) => (
-          <SwiperSlide className="gallery-slide" key={item.src}>
-            <button className="gallery-tile" onClick={() => onSelect(item)} aria-label={`Open ${item.alt}`}>
-              <Image src={item.src} alt={item.alt} fill sizes="(max-width: 639px) 92vw, (max-width: 1023px) 48vw, 32vw" />
+        {items.map((item, index) => (
+          <SwiperSlide className="gallery-slide" key={`${item.src}-${index}`}>
+            <button className={`gallery-tile${item.mediaType === 'video' ? ' is-video' : ''}`} onClick={() => onSelect(item)} aria-label={`Open ${item.mediaType === 'video' ? 'video' : 'image'}: ${item.alt}`}>
+              {item.mediaType === 'video' ? (
+                <>
+                  <video muted loop playsInline preload="metadata" src={item.src} aria-hidden="true" />
+                  <span className="gallery-video-badge" aria-hidden="true"><Play size={15} fill="currentColor" /></span>
+                </>
+              ) : (
+                <Image src={item.src} alt={item.alt} fill sizes="(max-width: 639px) 92vw, (max-width: 1023px) 48vw, 32vw" />
+              )}
             </button>
           </SwiperSlide>
         ))}
       </Swiper>
-      <button className="gallery-carousel-button gallery-carousel-next" type="button" aria-label="Show next campus image" disabled={isEnd} onClick={() => swiperRef.current?.slideNext()}>
-        <ChevronRight size={20} />
+      <button className="gallery-carousel-button gallery-carousel-next" type="button" aria-label="Show next campus media" disabled={isEnd} onClick={() => swiperRef.current?.slideNext()}>
+        <ChevronRight size={22} aria-hidden="true" />
       </button>
     </div>
   );

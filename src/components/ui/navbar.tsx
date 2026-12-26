@@ -9,11 +9,12 @@ import Image from "next/image";
 import { siteConfig } from "@/lib/site-config";
 
 const NavLinks = [
-  { href: "#about", label: "About" },
-  { href: "#programs", label: "Programs" },
-  { href: "#facilities", label: "Facilities" },
-  { href: "#gallery", label: "Gallery" },
-  { href: "#footer-contact", label: "Contact" },
+  { href: "/about-us", label: "About Us" },
+  { href: "/academics", label: "Academics" },
+  { href: "/programs", label: "Programs" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/admissions", label: "Admissions" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Navbar() {

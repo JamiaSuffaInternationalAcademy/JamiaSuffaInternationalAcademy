@@ -1,7 +1,6 @@
 'use client';
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 
 const fadeIn = {
   hidden: { opacity: 0 },
@@ -24,20 +23,20 @@ export default function Statistics() {
             variants={fadeIn}
             className="text-center"
           >
-            <div className="text-5xl font-serif text-antique-gold">500+</div>
-            <div className="text-navy small mt-2">Students</div>
+            <div className="text-5xl font-serif text-antique-gold">Deeni</div>
+            <div className="text-navy small mt-2">Islamic foundation</div>
           </motion.div>
           <motion.div initial="hidden" animate="visible" variants={fadeIn} className="text-center">
-            <div className="text-5xl font-serif text-antique-gold">25</div>
-            <div className="text-navy small mt-2">Years</div>
+            <div className="text-5xl font-serif text-antique-gold">Dunyawi</div>
+            <div className="text-navy small mt-2">Modern academics</div>
           </motion.div>
           <motion.div initial="hidden" animate="visible" variants={fadeIn} className="text-center">
-            <div className="text-5xl font-serif text-antique-gold">100%</div>
-            <div className="text-navy small mt-2">Hifz Completion</div>
+            <div className="text-5xl font-serif text-antique-gold">Character</div>
+            <div className="text-navy small mt-2">Moral development</div>
           </motion.div>
           <motion.div initial="hidden" animate="visible" variants={fadeIn} className="text-center">
-            <div className="text-5xl font-serif text-antique-gold">15</div>
-            <div className="text-navy small mt-2">Faculty</div>
+            <div className="text-5xl font-serif text-antique-gold">Holistic</div>
+            <div className="text-navy small mt-2">Whole-child growth</div>
           </motion.div>
         </div>
       </div>

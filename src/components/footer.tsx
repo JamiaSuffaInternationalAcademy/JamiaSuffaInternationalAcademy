@@ -28,10 +28,12 @@ export default function Footer() {
             <h4 className="text-antique-gold mb-4">Quick Links</h4>
             <ul className="space-y-3 text-navy/70 text-sm">
               <li><a href="#" className="hover:text-antique-gold transition-colors">Home</a></li>
-              <li><a href="#about" className="hover:text-antique-gold transition-colors">About</a></li>
-              <li><a href="#programs" className="hover:text-antique-gold transition-colors">Programs</a></li>
-              <li><a href="#facilities" className="hover:text-antique-gold transition-colors">Facilities</a></li>
-              <li><a href="#contact" className="hover:text-antique-gold transition-colors">Contact</a></li>
+              <li><a href="/about-us" className="hover:text-antique-gold transition-colors">About Us</a></li>
+              <li><a href="/academics" className="hover:text-antique-gold transition-colors">Academics</a></li>
+              <li><a href="/programs" className="hover:text-antique-gold transition-colors">Programs</a></li>
+              <li><a href="/gallery" className="hover:text-antique-gold transition-colors">Gallery</a></li>
+              <li><a href="/admissions" className="hover:text-antique-gold transition-colors">Admissions</a></li>
+              <li><a href="/contact" className="hover:text-antique-gold transition-colors">Contact</a></li>
             </ul>
           </div>
 

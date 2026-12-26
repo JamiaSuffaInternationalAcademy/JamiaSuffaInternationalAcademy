@@ -1,26 +1,22 @@
 'use client';
 
-import Image from "next/image";
 import { motion } from "framer-motion";
 
 const testimonials = [
   {
-    name: "Dr. Aisha Khan",
-    role: "Parent",
-    text: "Jamia Suffa has transformed my child's relationship with learning. The balance of faith and academia is perfect.",
-    image: "/student-placeholder.webp",
+    name: "Deeni learning",
+    role: "Islamic Studies",
+    text: "Islamic Studies grounded in Hifz, Tajweed, Fiqh, Hadith and Seerah.",
   },
   {
-    name: "Ustadh Muhammad Ali",
-    role: "Teacher",
-    text: "Teaching here is a blessing. The supportive environment and modern resources empower both students and staff.",
-    image: "/parent-01-placeholder.webp",
+    name: "Dunyawi learning",
+    role: "Modern academics",
+    text: "Modern academic learning that builds understanding, curiosity and confidence.",
   },
   {
-    name: "Fatima Sheikh",
-    role: "Alumna",
-    text: "Graduating from Jamia Suffa gave me the knowledge and character to serve my community with confidence.",
-    image: "/parent-02-placeholder.webp",
+    name: "Holistic growth",
+    role: "Character development",
+    text: "A purposeful environment for moral development, character and service.",
   },
 ];
 
@@ -49,15 +45,8 @@ export default function Testimonials() {
               variants={fadeUp}
               className="p-6 bg-navy rounded-2xl border border-antique-gold/20 hover:border-antique-gold/30 transition-colors duration-300"
             >
-              <Image
-                src={t.image}
-                alt={t.name}
-                width={80}
-                height={80}
-                className="rounded-full w-16 h-16 object-cover mb-4"
-              />
               <p className="text-navy/70 text-relaxed mb-4">
-                "{t.text}"
+                &quot;{t.text}&quot;
               </p>
               <div className="flex items-center justify-between">
                 <span className="font-serif text-navy">{t.name}</span>
