@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Camera, ChevronDown, Mail, MapPin, Menu, Phone, ThumbsUp, Video, X } from 'lucide-react';
 import { DEFAULT_SETTINGS, type SiteSettings } from '@/lib/site-content';
 
@@ -76,6 +76,12 @@ export function SiteHeader({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
   );
 }
 
+// Statically prerendered pages, such as the 404, cannot read the clock at build time.
+// Rendering this inside <Suspense> leaves only the year to request time.
+function CurrentYear() {
+  return new Date().getFullYear();
+}
+
 export function SiteFooter({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
   const links = Array.from(new Map([
     ...settings.navbar.links,
@@ -115,7 +121,7 @@ export function SiteFooter({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
         </div>
       </div>
       {settings.footer.showWave && <div className="footer-wave" aria-hidden="true"><Image src="/gold-footer-mosque-wave.png" alt="" width={1536} height={512} sizes="(max-width: 720px) 100vw, 768px" /></div>}
-      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} {settings.academyName}. All rights reserved.</span><span>{settings.footer.tagline}</span></div>
+      <div className="shell footer-bottom"><span>© <Suspense fallback={null}><CurrentYear /></Suspense> {settings.academyName}. All rights reserved.</span><span>{settings.footer.tagline}</span></div>
     </footer>
   );
 }
