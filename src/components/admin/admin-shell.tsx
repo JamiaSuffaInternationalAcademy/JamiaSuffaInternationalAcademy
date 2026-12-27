@@ -14,6 +14,7 @@ import {
   FileText,
   GraduationCap,
   Home,
+  HeartHandshake,
   Image as ImageIcon,
   Inbox,
   Landmark,
@@ -36,7 +37,7 @@ import ConfirmProvider from '@/components/admin/confirm-dialog';
 type NotificationRow = {
   id: string;
   enquiry_id: string | null;
-  kind: 'admission' | 'contact';
+  kind: 'admission' | 'contact' | 'donation' | 'fee_payment';
   title: string;
   message: string;
   is_read: boolean;
@@ -145,15 +146,19 @@ function AdminChrome({ user, children }: { user: AdminUser; children: ReactNode 
   }, [bellOpen]);
 
   async function markAllRead() {
-    const response = await fetch('/api/admin/notifications', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mark_all_read: true }),
-    });
-    if (response.ok) {
+    try {
+      const response = await fetch('/api/admin/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mark_all_read: true }),
+      });
+      if (!response.ok) throw new Error('Notifications could not be updated.');
       setUnread(0);
       setNotifications((current) => current.map((item) => ({ ...item, is_read: true })));
+      toast('All notifications marked as read.', 'success');
       router.refresh();
+    } catch {
+      toast('Notifications could not be updated.', 'error');
     }
   }
 
@@ -169,7 +174,7 @@ function AdminChrome({ user, children }: { user: AdminUser; children: ReactNode 
     }
     setDrawerOpen(false);
     setBellOpen(false);
-    router.push(`/admin/enquiries?kind=${item.kind}${item.enquiry_id ? `&id=${item.enquiry_id}` : ''}`);
+    router.push(item.kind === 'donation' ? '/admin/donations' : item.kind === 'fee_payment' ? '/admin/fees' : `/admin/enquiries?kind=${item.kind}${item.enquiry_id ? `&id=${item.enquiry_id}` : ''}`);
   }
 
   const title = useMemo(() => {
@@ -186,6 +191,8 @@ function AdminChrome({ user, children }: { user: AdminUser; children: ReactNode 
     if (pathname.startsWith('/admin/notifications')) return 'Notifications';
     if (pathname.startsWith('/admin/settings')) return 'Website Settings';
     if (pathname.startsWith('/admin/media')) return 'Media Library';
+    if (pathname.startsWith('/admin/donations')) return 'Donations & Support';
+    if (pathname.startsWith('/admin/fees')) return 'Fee Management';
     return 'Dashboard';
   }, [kindParam, pageParam, pathname]);
 
@@ -212,6 +219,8 @@ function AdminChrome({ user, children }: { user: AdminUser; children: ReactNode 
       label: 'Workspace',
       items: [
         { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+        { label: 'Donations & Support', href: '/admin/donations', icon: HeartHandshake },
+        { label: 'Fee Management', href: '/admin/fees', icon: FileText },
         { label: 'Notifications', href: '/admin/notifications', icon: Bell, badge: unread },
         { label: 'All Enquiries', href: '/admin/enquiries', icon: Inbox },
       ],
@@ -324,7 +333,7 @@ function AdminChrome({ user, children }: { user: AdminUser; children: ReactNode 
                       <p className="admin-bell-empty">No notifications yet.</p>
                     ) : notifications.map((item) => (
                       <button type="button" key={item.id} className={`admin-bell-item${item.is_read ? '' : ' is-unread'}`} onClick={() => void openNotification(item)}>
-                        <span className={`admin-bell-kind ${item.kind === 'admission' ? 'is-admission' : 'is-contact'}`}>{item.kind === 'admission' ? <GraduationCap size={14} /> : <Phone size={14} />}</span>
+                        <span className={`admin-bell-kind ${item.kind === 'admission' ? 'is-admission' : item.kind === 'fee_payment' ? 'is-fee-payment' : item.kind === 'donation' ? 'is-donation' : 'is-contact'}`}>{item.kind === 'admission' ? <GraduationCap size={14} /> : <Phone size={14} />}</span>
                         <span className="admin-bell-copy">
                           <strong>{item.title}</strong>
                           <small>{item.message}</small>

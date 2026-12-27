@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Camera, Mail, MapPin, Menu, Phone, ThumbsUp, Video, X } from 'lucide-react';
+import { Camera, ChevronDown, Mail, MapPin, Menu, Phone, ThumbsUp, Video, X } from 'lucide-react';
 import { DEFAULT_SETTINGS, type SiteSettings } from '@/lib/site-content';
 
 type SiteChromeProps = {
@@ -21,11 +21,23 @@ function brandTail(settings: SiteSettings) {
 
 export function SiteHeader({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const links = Array.from(new Map([
     ...settings.navbar.links,
     { label: 'Campus & Facilities', href: '/campus-facilities' },
     { label: 'Boarding', href: '/boarding' },
+    { label: 'Support Us', href: '/donate' },
+    { label: 'Pay Fees', href: '/fee-payment' },
   ].map((link) => [link.href, link])).values());
+  const primaryHrefs = new Set(['/about-us', '/programs', '/admissions', '/contact']);
+  const primaryLinks = links.filter((link) => primaryHrefs.has(link.href));
+  const moreLinks = [
+    { label: 'Academics', href: '/academics' },
+    { label: 'Gallery', href: '/gallery' },
+    { label: 'Campus Facility', href: '/campus-facilities' },
+    { label: 'Boarding', href: '/boarding' },
+  ];
+  const secondaryLinks = moreLinks.filter((link) => !primaryHrefs.has(link.href));
   const tail = brandTail(settings);
 
   return (
@@ -40,16 +52,25 @@ export function SiteHeader({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
           </span>
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {links.map((link) => <Link key={`${link.href}-${link.label}`} href={link.href}>{link.label}</Link>)}
+          {primaryLinks.map((link) => <Link key={`${link.href}-${link.label}`} href={link.href}>{link.label}</Link>)}
+          {secondaryLinks.length > 0 && <div className="nav-more">
+            <button type="button" className="nav-more-trigger" onClick={() => setMoreOpen((value) => !value)} aria-expanded={moreOpen} aria-haspopup="menu">
+              More <ChevronDown size={15} aria-hidden="true" />
+            </button>
+            {moreOpen && <div className="nav-more-menu" role="menu">
+              {secondaryLinks.map((link) => <Link key={`${link.href}-${link.label}`} href={link.href} role="menuitem" onClick={() => setMoreOpen(false)}>{link.label}</Link>)}
+            </div>}
+          </div>}
         </nav>
-        <Link className="button button-dark nav-cta" href={settings.navbar.ctaHref}>{settings.navbar.ctaLabel}</Link>
+        <div className="nav-actions"><Link className="button button-outline nav-fee-cta" href="/fee-payment">Pay Fees</Link><Link className="button button-dark nav-cta" href="/donate">Donate Now</Link></div>
         <button className="icon-button menu-toggle" onClick={() => setOpen((value) => !value)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
       {open && <nav className="mobile-nav" aria-label="Mobile navigation">
         {links.map((link) => <Link key={`${link.href}-${link.label}`} href={link.href} onClick={() => setOpen(false)}>{link.label}</Link>)}
-        <Link className="button button-dark" href={settings.navbar.ctaHref} onClick={() => setOpen(false)}>{settings.navbar.ctaLabel}</Link>
+        <Link className="button button-outline" href="/fee-payment" onClick={() => setOpen(false)}>Pay Fees</Link>
+        <Link className="button button-dark" href="/donate" onClick={() => setOpen(false)}>Donate Now</Link>
       </nav>}
     </header>
   );
@@ -60,6 +81,8 @@ export function SiteFooter({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
     ...settings.navbar.links,
     { label: 'Campus & Facilities', href: '/campus-facilities' },
     { label: 'Boarding', href: '/boarding' },
+    { label: 'Support Us', href: '/donate' },
+    { label: 'Pay Fees', href: '/fee-payment' },
   ].map((link) => [link.href, link])).values());
   const socials = [
     { label: 'Instagram', href: settings.socials.instagram, Icon: Camera },

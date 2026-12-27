@@ -25,7 +25,7 @@ import { useConfirm } from '@/components/admin/confirm-dialog';
 type NotificationRow = {
   id: string;
   enquiry_id: string | null;
-  kind: 'admission' | 'contact';
+  kind: 'admission' | 'contact' | 'donation' | 'fee_payment';
   title: string;
   message: string;
   is_read: boolean;
@@ -56,7 +56,7 @@ export default function NotificationsManager() {
   const [totalPages, setTotalPages] = useState(1);
   const [page, setPage] = useState(1);
   const [readFilter, setReadFilter] = useState<'all' | 'unread' | 'read'>('all');
-  const [kindFilter, setKindFilter] = useState<'all' | 'admission' | 'contact'>('all');
+  const [kindFilter, setKindFilter] = useState<'all' | 'admission' | 'contact' | 'donation' | 'fee_payment'>('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -151,6 +151,7 @@ export default function NotificationsManager() {
         return;
       }
       setRows((current) => current.map((entry) => (entry.id === row.id ? { ...entry, is_read: !row.is_read } : entry)));
+      success(row.is_read ? 'Notification marked unread.' : 'Notification marked read.');
       setUnread((count) => Math.max(0, row.is_read ? count + 1 : count - 1));
       setReloadKey((key) => key + 1);
       router.refresh();
@@ -223,7 +224,7 @@ export default function NotificationsManager() {
         </div>
         <label className="admin-select-field">Enquiry type
           <select value={kindFilter} onChange={(event) => { setKindFilter(event.target.value as typeof kindFilter); setPage(1); }}>
-            <option value="all">All types</option><option value="admission">Admission</option><option value="contact">Contact</option>
+            <option value="all">All types</option><option value="admission">Admission</option><option value="contact">Contact</option><option value="donation">Donation</option><option value="fee_payment">Fee payment</option>
           </select>
         </label>
       </div>
@@ -251,7 +252,7 @@ export default function NotificationsManager() {
             <ul className="admin-notification-list">
               {rows.map((row) => (
                 <li key={row.id} className={row.is_read ? '' : 'is-unread'}>
-                  <span className={`admin-alert-icon is-${row.kind}`}>{row.kind === 'admission' ? <GraduationCap size={17} /> : <MessageSquareText size={17} />}</span>
+                  <span className={`admin-alert-icon is-${row.kind}`}>{row.kind === 'admission' ? <GraduationCap size={17} /> : row.kind === 'donation' || row.kind === 'fee_payment' ? <Circle size={17} /> : <MessageSquareText size={17} />}</span>
                   <div className="admin-notification-copy">
                     <div>
                       <strong>{row.title}</strong>

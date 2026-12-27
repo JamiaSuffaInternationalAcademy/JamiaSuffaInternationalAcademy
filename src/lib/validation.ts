@@ -49,6 +49,14 @@ export function readInteger(value: unknown, field: string, min = -100000, max = 
   return value;
 }
 
+export function readUuid(value: unknown, field: string) {
+  const text = readText(value, field, 36);
+  if (!text || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(text)) {
+    throw new Error(`${field} must be a valid identifier.`);
+  }
+  return text;
+}
+
 export function safeSearchTerm(value: string) {
   return value
     .replace(/[(),.%*\\:"']/g, ' ')

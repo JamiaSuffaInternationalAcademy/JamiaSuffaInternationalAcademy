@@ -190,11 +190,16 @@ export async function DELETE(request: Request) {
   if (metadata?.source === 'public' || metadata?.source === 'website-reference') {
     return Response.json({ error: 'Website-referenced media cannot be deleted from the library.' }, { status: 409 });
   }
-  const [{ count: fileIdUsage }, { count: urlUsage }] = await Promise.all([
+  const usageResults = await Promise.all([
     context.supabase.from('content_items').select('id', { count: 'exact', head: true }).eq('media_file_id', data.file_id),
     context.supabase.from('content_items').select('id', { count: 'exact', head: true }).eq('media_url', asset?.url ?? ''),
+    context.supabase.from('donation_payment_config').select('id', { count: 'exact', head: true }).eq('qr_code_file_id', data.file_id),
+    context.supabase.from('fee_payment_config').select('id', { count: 'exact', head: true }).eq('qr_code_file_id', data.file_id),
+    context.supabase.from('donation_payment_config').select('id', { count: 'exact', head: true }).eq('qr_code_url', asset?.url ?? ''),
+    context.supabase.from('fee_payment_config').select('id', { count: 'exact', head: true }).eq('qr_code_url', asset?.url ?? ''),
   ]);
-  if ((fileIdUsage ?? 0) + (urlUsage ?? 0) > 0) return Response.json({ error: 'This media is used by website content and cannot be deleted.' }, { status: 409 });
+  if (usageResults.some((result) => result.error)) return Response.json({ error: 'Media usage could not be checked.' }, { status: 500 });
+  if (usageResults.some((result) => (result.count ?? 0) > 0)) return Response.json({ error: 'This media is in use and cannot be deleted.' }, { status: 409 });
   await deleteImageKitFile(data.file_id);
   const { error: deleteError } = await context.supabase.from('media_assets').delete().eq('id', body.id);
   if (deleteError) return Response.json({ error: 'Media metadata could not be deleted.' }, { status: 500 });

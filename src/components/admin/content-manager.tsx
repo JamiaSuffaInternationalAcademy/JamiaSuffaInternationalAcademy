@@ -428,7 +428,9 @@ function ItemEditorModal({
       });
       const result = await response.json() as { data?: ContentItem; error?: string };
       if (!response.ok || !result.data) {
-        setError(result.error || 'Content could not be saved.');
+        const message = result.error || 'Content could not be saved.';
+        setError(message);
+        toastError(message);
         return;
       }
       success(item ? 'Content item updated.' : 'Content item added.');
@@ -677,13 +679,16 @@ function ContentManagerWorkspace({ slug }: { slug: PageSlug }) {
       });
       const result = await response.json() as { data?: PageRecord; error?: string };
       if (!response.ok || !result.data) {
-        setPageError(result.error || 'Page could not be saved.');
+        const message = result.error || 'Page could not be saved.';
+        setPageError(message);
+        toastError(message);
         return;
       }
       success(`${PAGE_LABELS[slug]} settings saved.`);
       router.refresh();
     } catch {
       setPageError('Page could not be saved. Check your connection and try again.');
+      toastError('Page could not be saved. Check your connection and try again.');
     } finally {
       setSavingPage(false);
     }
@@ -775,6 +780,7 @@ function ContentManagerWorkspace({ slug }: { slug: PageSlug }) {
         const found = updates.find((update) => update.id === entry.id);
         return found ? { ...entry, sort_order: found.sort_order } : entry;
       }));
+      success('Content order updated.');
       router.refresh();
     } catch {
       toastError('Order could not be updated.');

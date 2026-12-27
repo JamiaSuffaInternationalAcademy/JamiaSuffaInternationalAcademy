@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const search = safeSearchTerm(url.searchParams.get('search') ?? '');
   let query = context.supabase.from('admin_notifications').select('*', { count: 'exact' });
   if (state === 'read' || state === 'unread') query = query.eq('is_read', state === 'read');
-  if (kind === 'admission' || kind === 'contact') query = query.eq('kind', kind);
+  if (kind === 'admission' || kind === 'contact' || kind === 'donation' || kind === 'fee_payment') query = query.eq('kind', kind);
   if (search) query = query.or(`title.ilike.%${search}%,message.ilike.%${search}%`);
 
   const [{ data, error, count }, { count: unreadCount }] = await Promise.all([

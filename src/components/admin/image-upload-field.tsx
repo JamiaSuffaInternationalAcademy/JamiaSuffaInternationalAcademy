@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { Image as ImageIcon, UploadCloud, X } from 'lucide-react';
+import { useToast } from '@/components/admin/toast-provider';
 
 type ImageUploadFieldProps = {
   label: string;
@@ -13,6 +14,7 @@ type ImageUploadFieldProps = {
 };
 
 export default function ImageUploadField({ label, value, onChange, onUploaded, helper, accept = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm' }: ImageUploadFieldProps) {
+  const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -27,13 +29,17 @@ export default function ImageUploadField({ label, value, onChange, onUploaded, h
       const response = await fetch('/api/admin/media', { method: 'POST', body: form });
       const result = await response.json() as { data?: { url: string; file_id: string }; error?: string };
       if (!response.ok || !result.data) {
-        setError(result.error || 'Upload failed.');
+        const message = result.error || 'Upload failed.';
+        setError(message);
+        toast(message, 'error');
         return;
       }
       onChange(result.data.url);
       onUploaded?.({ url: result.data.url, fileId: result.data.file_id });
+      toast('Media uploaded. Save the form to apply it.', 'success');
     } catch {
       setError('Upload failed. Check your connection and try again.');
+      toast('Upload failed. Check your connection and try again.', 'error');
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = '';

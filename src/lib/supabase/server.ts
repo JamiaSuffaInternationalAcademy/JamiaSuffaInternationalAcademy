@@ -44,3 +44,10 @@ export async function getPublicSupabaseClient() {
     },
   });
 }
+
+export function getSupabaseAdminClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_Secret_key;
+  if (!url || !key) throw new Error('Supabase secret environment variable is missing.');
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+}

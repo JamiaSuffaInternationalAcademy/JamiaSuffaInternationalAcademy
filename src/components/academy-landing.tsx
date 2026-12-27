@@ -346,6 +346,22 @@ export default function AcademyLanding({
           </div>
         </section>
 
+        <section className="section director-section" aria-labelledby="director-heading">
+          <div className="shell director-grid">
+            <figure className="director-portrait">
+              <Image src="/director.png" alt="Md Arif, Founder and Director of Jamia Suffa International Academy" width={1199} height={1312} sizes="(max-width: 720px) calc(100vw - 72px), 420px" />
+            </figure>
+            <div className="director-copy">
+              <h2 id="director-heading">A vision for <em>generations to come.</em></h2>
+              <p>Rooted in Deen and ready for the modern world, our academy seeks to nurture thoughtful students committed to the welfare of society.</p>
+              <div className="director-signature">
+                <strong>Md Arif</strong>
+                <span>Founder &amp; Director</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="academics" className="section difference-section">
           <div className="shell">
             <div className="difference-heading">
@@ -421,6 +437,13 @@ export default function AcademyLanding({
             {stats.map(({ key, number, label, icon: Icon }) => (
               <div className="stat-item" key={`band-${key}`}><Icon size={22} /><div><strong>{number}</strong><span>{label}</span></div></div>
             ))}
+          </div>
+        </section>
+
+        <section className="support-home-section">
+          <div className="shell support-home-grid">
+            <div><span className="kicker">Support a needy child</span><h2>Help a deserving child <em>stay in school.</em></h2><p>Jamia Suffa reserves seats for financially disadvantaged and deserving children. Charitable contributions support their Deeni and Dunyawi education, residential boarding, meals and essential expenses.</p><a className="button button-gold" href="/donate">Support us</a></div>
+            <div className="support-home-points"><div><HeartHandshake size={21}/><span><strong>Education with dignity</strong>Faith, knowledge and character in one purposeful journey.</span></div><div><Utensils size={21}/><span><strong>Boarding, meals and care</strong>A settled environment for children who need more than a classroom.</span></div></div>
           </div>
         </section>
 
