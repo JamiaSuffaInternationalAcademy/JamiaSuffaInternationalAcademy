@@ -4,7 +4,6 @@ import { jsonError, readBoolean, readInteger, readText, readUuid, safeSearchTerm
 import { revalidatePath } from 'next/cache';
 
 const noStore = { 'Cache-Control': 'no-store' };
-const statuses = ['pending', 'verified', 'failed', 'refunded', 'cancelled'];
 const feeTypes = ['monthly', 'admission', 'academic', 'other'];
 
 export async function GET(request: Request) {
@@ -22,21 +21,32 @@ export async function GET(request: Request) {
   const page = Math.max(1, Number.parseInt(url.searchParams.get('page') ?? '1', 10) || 1);
   const pageSize = Math.min(50, Math.max(1, Number.parseInt(url.searchParams.get('pageSize') ?? '20', 10) || 20));
   const search = safeSearchTerm(url.searchParams.get('search') ?? '');
-  const status = url.searchParams.get('status');
+  const view = url.searchParams.get('view');
   const category = url.searchParams.get('category');
   let query = context.supabase.from('fee_payments').select('*, fee_categories(name)', { count: 'exact' });
-  if (statuses.includes(status ?? '')) query = query.eq('payment_status', status);
+  // A pending payment can only be approved once the parent has submitted a UTR.
+  if (view === 'review') query = query.eq('payment_status', 'pending').not('transaction_id', 'is', null);
+  else if (view === 'awaiting') query = query.eq('payment_status', 'pending').is('transaction_id', null);
+  else if (view === 'verified' || view === 'failed') query = query.eq('payment_status', view);
   if (category) query = query.eq('fee_category_slug', category);
-  if (search) query = query.or(`student_name.ilike.%${search}%,admission_number.ilike.%${search}%,guardian_name.ilike.%${search}%,guardian_email.ilike.%${search}%,transaction_id.ilike.%${search}%`);
-  const [{ data, error, count }, { data: categories, error: categoriesError }, { data: config, error: configError }, { data: totals, error: totalsError }] = await Promise.all([
+  if (search) query = query.or(`student_name.ilike.%${search}%,admission_number.ilike.%${search}%,guardian_name.ilike.%${search}%,guardian_email.ilike.%${search}%,guardian_mobile.ilike.%${search}%,transaction_id.ilike.%${search}%`);
+  const countRows = () => context.supabase.from('fee_payments').select('id', { count: 'exact', head: true });
+  const [{ data, error, count }, { data: totals, error: totalsError }, review, awaiting, failed, all] = await Promise.all([
     query.order('created_at', { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1),
-    context.supabase.from('fee_categories').select('*').order('sort_order'),
-    context.supabase.from('fee_payment_config').select(`${paymentConfigFields},qr_code_file_id`).order('is_published', { ascending: false }).order('updated_at', { ascending: false }).limit(1).maybeSingle(),
     context.supabase.rpc('fee_verified_totals').single(),
+    countRows().eq('payment_status', 'pending').not('transaction_id', 'is', null),
+    countRows().eq('payment_status', 'pending').is('transaction_id', null),
+    countRows().eq('payment_status', 'failed'),
+    countRows(),
   ]);
-  if (error || categoriesError || configError || totalsError || !totals) return Response.json({ error: 'Fee payments or settings could not be loaded.' }, { status: 500, headers: noStore });
+  if (error || totalsError || !totals || review.error || awaiting.error || failed.error || all.error) return Response.json({ error: 'Fee payments could not be loaded.' }, { status: 500, headers: noStore });
   const verifiedTotals = totals as { verified_count: number; verified_amount: number };
-  return Response.json({ data: data ?? [], total: count ?? 0, totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)), categories: categories ?? [], config: config ?? null, stats: { verifiedCount: Number(verifiedTotals.verified_count), verifiedAmount: Number(verifiedTotals.verified_amount) } }, { headers: noStore });
+  const verifiedCount = Number(verifiedTotals.verified_count);
+  return Response.json({
+    data: data ?? [], total: count ?? 0, totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
+    stats: { verifiedCount, verifiedAmount: Number(verifiedTotals.verified_amount) },
+    counts: { review: review.count ?? 0, awaiting: awaiting.count ?? 0, verified: verifiedCount, failed: failed.count ?? 0, all: all.count ?? 0 },
+  }, { headers: noStore });
 }
 
 export async function POST(request: Request) {
@@ -50,6 +60,7 @@ export async function POST(request: Request) {
     if (!feeTypes.includes(feeType ?? '')) throw new Error('Invalid fee type.');
     const { data, error } = await context.supabase.from('fee_categories').insert({ slug, name: readText(body.name, 'Category name', 120), description: readText(body.description, 'Description', 500, false) ?? '', fee_type: feeType, amount_paise: body.amount_paise === null || body.amount_paise === '' ? null : readInteger(body.amount_paise, 'Amount', 1, 10_000_000) * 100, is_amount_editable: body.is_amount_editable !== false, is_visible: body.is_visible !== false, sort_order: readInteger(body.sort_order ?? 0, 'Sort order', 0, 10000) });
     if (error) throw new Error('Fee category could not be created.');
+    revalidatePath('/fee-payment');
     return Response.json({ data }, { status: 201 });
   } catch (error) { return jsonError(error); }
 }
