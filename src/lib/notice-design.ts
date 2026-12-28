@@ -11,6 +11,7 @@ export type NoticeDesign = NoticeColors & {
   greeting: string;
   rows: { icon: NoticeIcon; label: string; value: string }[];
   points: { icon: NoticeIcon; text: string }[];
+  show_signs: boolean;
   prepared_name: string;
   prepared_role: string;
   approved_name: string;
@@ -31,19 +32,20 @@ export const colorPresets: { name: string; colors: NoticeColors }[] = [
 ];
 
 /** A ready notice to edit. Dates are left empty so that nothing wrong is published by accident. */
+export const letterLogo = '/notice-logo.webp';
 export const starterMessage = 'This is to inform you that the academy will observe its scheduled monthly holidays as per the following schedule:';
 export const starterDesign: NoticeDesign = {
   ...colorPresets[0].colors,
   heading: 'NOTICE',
   tagline: 'Run by Bring Smile Trust',
   greeting: 'Dear Parents and Students,',
-  rows: [{ icon: 'calendar', label: 'Holiday begins', value: '' }, { icon: 'calendar', label: 'Holiday ends', value: '' }, { icon: 'book', label: 'Classes resume', value: '' }],
+  rows: [{ icon: 'calendar', label: 'Holiday Begins:', value: '' }, { icon: 'calendar', label: 'Holiday Ends:', value: '' }, { icon: 'book', label: 'Resumption of Classes:', value: '' }],
   points: [
     { icon: 'students', text: 'All parents are requested to ensure that their children are picked up on time and make the necessary travel arrangements in advance.' },
     { icon: 'book', text: 'Students are instructed to complete their preparations and return to the academy punctually at the scheduled resumption time.' },
     { icon: 'like', text: 'Parents are kindly requested to take note of the schedule and cooperate with the academy.' },
   ],
-  prepared_name: '', prepared_role: '', approved_name: '', approved_role: 'Director', issued_on: '',
+  show_signs: true, prepared_name: '', prepared_role: '', approved_name: '', approved_role: 'Director', issued_on: '',
   footer: 'Run by Bring Smile Trust',
 };
 

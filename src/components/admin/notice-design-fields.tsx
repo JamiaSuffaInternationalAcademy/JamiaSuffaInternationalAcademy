@@ -28,7 +28,7 @@ export function NoticeLineFields({ design, onChange }: Props) {
       <legend>Dates and details</legend>
       {rows.map((row, index) => <div className="admin-field is-row" key={index}>
         <IconPicker value={row.icon} label={`Icon for detail ${index + 1}`} onChange={(icon) => setRow(index, { icon })}/>
-        <input value={row.label} maxLength={60} aria-label={`Label ${index + 1}`} placeholder="e.g. Holiday begins" onChange={(event) => setRow(index, { label: event.target.value })}/>
+        <input value={row.label} maxLength={60} aria-label={`Label ${index + 1}`} placeholder="e.g. Holiday Begins:" onChange={(event) => setRow(index, { label: event.target.value })}/>
         <input value={row.value} maxLength={120} aria-label={`Date or detail ${index + 1}`} placeholder="e.g. Wednesday, 13 January 2027 at 2:00 PM" onChange={(event) => setRow(index, { value: event.target.value })}/>
         <button type="button" className="admin-icon-btn" aria-label={`Remove detail ${index + 1}`} onClick={() => onChange({ rows: rows.filter((_, at) => at !== index) })}><X size={17}/></button>
       </div>)}
@@ -53,5 +53,5 @@ const textFields = [
 ] as const;
 
 export function NoticeSignFields({ design, onChange }: Props) {
-  return <fieldset className="notice-lines"><legend>Names and footer</legend><p className="admin-field-hint">Leave a name empty to hide that box.</p><div className="notice-fields">{textFields.map(([key, label, placeholder]) => <label className="admin-field" key={key}><span className="admin-field-label">{label}</span><input maxLength={80} value={design[key]} placeholder={placeholder} onChange={(event) => onChange({ [key]: event.target.value })}/></label>)}</div></fieldset>;
+  return <fieldset className="notice-lines"><legend>Names and footer</legend><label className="admin-check"><input type="checkbox" checked={design.show_signs} onChange={(event) => onChange({ show_signs: event.target.checked })}/><span>Show the Prepared By and Approved By boxes. Anything left empty shows a blank line.</span></label><div className="notice-fields">{textFields.map(([key, label, placeholder]) => <label className="admin-field" key={key}><span className="admin-field-label">{label}</span><input maxLength={80} value={design[key]} placeholder={placeholder} onChange={(event) => onChange({ [key]: event.target.value })}/></label>)}</div></fieldset>;
 }

@@ -50,6 +50,7 @@ function readDesign(value: unknown): NoticeDesign | null {
     greeting: text('greeting', 'Greeting', 120),
     rows: readLines(design.rows, 'Details').map(({ line, icon }) => ({ icon, label: readText(line.label, 'Detail label', 60) ?? '', value: readText(line.value, 'Date or detail', 120) ?? '' })),
     points: readLines(design.points, 'Instructions').map(({ line, icon }) => ({ icon, text: readText(line.text, 'Instruction', 300) ?? '' })),
+    show_signs: design.show_signs === true,
     prepared_name: text('prepared_name', 'Prepared by'), prepared_role: text('prepared_role', 'Designation'),
     approved_name: text('approved_name', 'Approved by'), approved_role: text('approved_role', 'Designation'),
     issued_on: text('issued_on', 'Notice date'),
