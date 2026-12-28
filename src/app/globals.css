@@ -1593,8 +1593,11 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 }
 
 /* Letterhead notice: colours come from the administrator. Sizes follow the width of the sheet (cqw). */
-.letter { --plaque: polygon(0 50%, 13px 38%, 21px 15%, 38px 13%, 47px 0, calc(100% - 47px) 0, calc(100% - 38px) 13%, calc(100% - 21px) 15%, calc(100% - 13px) 38%, 100% 50%, calc(100% - 13px) 62%, calc(100% - 21px) 85%, calc(100% - 38px) 87%, calc(100% - 47px) 100%, 47px 100%, 38px 87%, 21px 85%, 13px 62%); container-type: inline-size; overflow: hidden; border: 7px solid var(--letter-main); border-radius: 12px; background: var(--letter-paper); color: var(--letter-ink); font-family: Georgia, 'Times New Roman', serif; }
-.notice-dialog.is-letter { border-radius: 12px; background: transparent; }
+.letter { --plaque: polygon(0 50%, 13px 38%, 21px 15%, 38px 13%, 47px 0, calc(100% - 47px) 0, calc(100% - 38px) 13%, calc(100% - 21px) 15%, calc(100% - 13px) 38%, 100% 50%, calc(100% - 13px) 62%, calc(100% - 21px) 85%, calc(100% - 38px) 87%, calc(100% - 47px) 100%, 47px 100%, 38px 87%, 21px 85%, 13px 62%); container-type: inline-size; overflow: hidden; border: 7px solid var(--letter-main); border-radius: 12px; background: var(--letter-paper); color: var(--letter-ink); font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; }
+/* In the popup the frame stays put and the notice scrolls inside it. */
+.notice-dialog.is-letter { border: 7px solid var(--letter-main); border-radius: 14px; background: var(--letter-paper); }
+.notice-dialog.is-letter .letter { border: 0; border-radius: 0; }
+.notice-dialog, .notice-live { scrollbar-width: thin; scrollbar-color: var(--gold) var(--paper); }
 .notice-dialog.is-letter .notice-body { display: grid; grid-template-columns: minmax(0, 1fr); }
 .notice-dialog.is-letter .notice-body > * { grid-area: 1 / 1; }
 .notice-dialog.is-letter .notice-close { position: sticky; top: 12px; place-self: start end; margin: 12px 12px 0 0; }
@@ -1620,7 +1623,7 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .letter .letter-message { padding-left: clamp(0px, 2cqw, 16px); font-size: clamp(15px, 2.4cqw, 19px); line-height: 1.32; white-space: pre-line; }
 .letter dl { display: grid; gap: 5px; padding: 6px 8px; border: 2px solid var(--letter-main); border-radius: 13px; background: var(--letter-box); color: var(--letter-on-box); }
 .letter dl > div { display: grid; grid-template-columns: 49% minmax(0, 1fr); align-items: center; }
-.letter dt { display: flex; align-items: center; gap: clamp(9px, 3cqw, 24px); min-height: 52px; padding: 7px 28px 7px clamp(12px, 3.8cqw, 30px); border-radius: 11px 0 0 11px; background: linear-gradient(90deg, color-mix(in srgb, var(--letter-main) 88%, #fff), var(--letter-main)); color: var(--letter-on-main); font-size: clamp(15px, 2.6cqw, 20px); font-weight: 700; line-height: 1.2; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); }
+.letter dt { display: flex; align-items: center; gap: clamp(9px, 2.1cqw, 18px); min-height: 52px; padding: 7px 26px 7px clamp(12px, 2.4cqw, 20px); border-radius: 11px 0 0 11px; background: linear-gradient(90deg, color-mix(in srgb, var(--letter-main) 88%, #fff), var(--letter-main)); color: var(--letter-on-main); font-size: clamp(15px, 2.4cqw, 18px); font-weight: 700; line-height: 1.2; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); }
 .letter dt svg { flex: none; width: clamp(23px, 4.2cqw, 34px); height: auto; }
 .letter dd { align-self: stretch; display: grid; place-content: center; padding: 3px 6px; font-size: clamp(15px, 2.45cqw, 19px); font-weight: 700; line-height: 1.22; text-align: center; text-wrap: balance; }
 .letter dl > div + div dd { box-shadow: 0 -3px 0 -2px var(--letter-main); }

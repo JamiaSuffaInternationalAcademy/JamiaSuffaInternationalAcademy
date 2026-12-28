@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
-import NoticeLetter from '@/components/notices/notice-letter';
+import NoticeLetter, { letterColors } from '@/components/notices/notice-letter';
 import type { PublicNotice } from '@/lib/notices';
 
 export default function NoticeDialog({ notice, onClose }: { notice: PublicNotice; onClose: () => void }) {
@@ -34,7 +34,7 @@ export default function NoticeDialog({ notice, onClose }: { notice: PublicNotice
       : <a className={className} href={notice.link_url} target="_blank" rel="noopener noreferrer" onClick={close}>{children}</a>;
   }
 
-  return <dialog ref={ref} className={`notice-dialog is-${corner ? 'corner' : 'center'} is-${notice.size}${notice.design ? ' is-letter' : ''}`} aria-label={notice.title} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+  return <dialog ref={ref} style={notice.design ? letterColors(notice.design) : undefined} className={`notice-dialog is-${corner ? 'corner' : 'center'} is-${notice.size}${notice.design ? ' is-letter' : ''}`} aria-label={notice.title} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
     <div className="notice-body">
       <button type="button" className="notice-close" onClick={close} aria-label="Close notice"><X size={20} aria-hidden="true"/></button>
       {notice.design ? <NoticeLetter title={notice.title} message={notice.message} logo={notice.image_url} design={notice.design}>{notice.link_url && link('letter-button', notice.link_label || 'Read more')}</NoticeLetter> : <>

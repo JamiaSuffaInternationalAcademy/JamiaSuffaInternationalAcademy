@@ -13,16 +13,18 @@ function FormLine({ label, value }: { label: string; value?: string }) {
   return <p><span>{label}:</span><b>{value}</b></p>;
 }
 
-/** A notice laid out like the academy's printed letterhead. */
-export default function NoticeLetter({ title, message, logo, design, children }: { title: string; message: string; logo: string | null; design: NoticeDesign; children?: ReactNode }) {
-  const colors = {
+export function letterColors(design: NoticeDesign) {
+  return {
     '--letter-main': design.primary, '--letter-on-main': readableOn(design.primary),
     '--letter-accent': design.accent,
     '--letter-box': design.highlight, '--letter-on-box': readableOn(design.highlight),
     '--letter-paper': design.paper, '--letter-ink': readableOn(design.paper),
   } as CSSProperties;
+}
 
-  return <div className="letter" style={colors}>
+/** A notice laid out like the academy's printed letterhead. */
+export default function NoticeLetter({ title, message, logo, design, children }: { title: string; message: string; logo: string | null; design: NoticeDesign; children?: ReactNode }) {
+  return <div className="letter" style={letterColors(design)}>
     <div className="letter-sheet">
       <header>
         <img src={logo || letterLogo} alt=""/>
@@ -35,7 +37,7 @@ export default function NoticeLetter({ title, message, logo, design, children }:
       {message && <p className="letter-message">{message}</p>}
       {design.rows.length > 0 && <dl>{design.rows.map((row, index) => {
         const Icon = icons[row.icon] ?? Info;
-        return <div key={index}><dt><Icon aria-hidden="true"/><span>{row.label}</span></dt><dd>{row.value}</dd></div>;
+        return <div key={index}><dt><Icon aria-hidden="true"/><span>{row.label}</span></dt><dd>{row.value.split(/\s+(?=at \d)/i).map((part) => <span key={part}>{part}</span>)}</dd></div>;
       })}</dl>}
       {design.points.length > 0 && <ul>{design.points.map((point, index) => {
         const Icon = icons[point.icon] ?? Info;
