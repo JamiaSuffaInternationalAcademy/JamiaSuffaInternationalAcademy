@@ -9,8 +9,8 @@ function Horn() {
 }
 
 /** A line on the printed form: the value if there is one, otherwise a blank to sign on. */
-function FormLine({ label, value }: { label: string; value?: string }) {
-  return <p><span>{label}:</span><b>{value}</b></p>;
+function FormLine({ label, value, image }: { label: string; value?: string; image?: string }) {
+  return <p><span>{label}:</span><b>{image ? <img src={image} alt="Signed"/> : value}</b></p>;
 }
 
 export function letterColors(design: NoticeDesign) {
@@ -44,8 +44,8 @@ export default function NoticeLetter({ title, message, logo, design, children }:
         return <li key={index}><span><Icon aria-hidden="true"/></span><p>{point.text}</p></li>;
       })}</ul>}
       {design.show_signs && <div className="letter-signs">
-        <div><h3>Prepared By</h3><FormLine label="Name" value={design.prepared_name}/><FormLine label="Designation" value={design.prepared_role}/><FormLine label="Signature"/></div>
-        <div><h3>Approved By{design.approved_role && <em>({design.approved_role})</em>}</h3>{design.approved_name && <FormLine label="Name" value={design.approved_name}/>}<FormLine label="Signature"/><FormLine label="Date" value={design.issued_on}/></div>
+        <div><h3>Prepared By</h3><FormLine label="Name" value={design.prepared_name}/><FormLine label="Designation" value={design.prepared_role}/><FormLine label="Signature" image={design.prepared_signature}/></div>
+        <div><h3>Approved By{design.approved_role && <em>({design.approved_role})</em>}</h3>{design.approved_name && <FormLine label="Name" value={design.approved_name}/>}<FormLine label="Signature" image={design.approved_signature}/><FormLine label="Date" value={design.issued_on}/></div>
       </div>}
       {children && <div className="letter-action">{children}</div>}
     </div>

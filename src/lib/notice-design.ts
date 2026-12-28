@@ -16,6 +16,9 @@ export type NoticeDesign = NoticeColors & {
   prepared_role: string;
   approved_name: string;
   approved_role: string;
+  /** Picture addresses. Notices saved before signatures existed do not have them. */
+  prepared_signature?: string;
+  approved_signature?: string;
   issued_on: string;
   footer: string;
 };

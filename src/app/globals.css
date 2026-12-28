@@ -1578,7 +1578,8 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .notice-editor .admin-upload-preview { width: 210px; height: 130px; }
 .notice-editor .admin-upload-preview img { object-fit: contain; }
 .notice-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
-.notice-editor-actions { display: flex; justify-content: flex-end; gap: 9px; padding-top: 18px; border-top: 1px solid #f1ece2; }
+.notice-editor-actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; padding: 14px 0; border-top: 1px solid #f1ece2; background: #fff; }
+.notice-editor-actions .admin-form-error { flex: 1 1 100%; margin: 0; }
 .notice-editor-actions .admin-btn { min-height: 44px; padding-inline: 20px; }
 @media (max-width: 980px) {
   .notice-list > li { grid-template-columns: 110px minmax(0, 1fr); }
@@ -1588,7 +1589,6 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
   .notice-list > li { grid-template-columns: 1fr; }
   .notice-thumb { height: 150px; }
   .notice-fields { grid-template-columns: 1fr; }
-  .notice-editor .admin-upload-preview { width: 100%; height: 170px; }
   .notice-editor-actions .admin-btn { flex: 1; }
 }
 
@@ -1597,7 +1597,7 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 /* In the popup the frame stays put and the notice scrolls inside it. */
 .notice-dialog.is-letter { border: 7px solid var(--letter-main); border-radius: 14px; background: var(--letter-paper); }
 .notice-dialog.is-letter .letter { border: 0; border-radius: 0; }
-.notice-dialog, .notice-live { scrollbar-width: thin; scrollbar-color: var(--gold) var(--paper); }
+.notice-dialog { scrollbar-width: thin; scrollbar-color: var(--gold) var(--paper); }
 .notice-dialog.is-letter .notice-body { display: grid; grid-template-columns: minmax(0, 1fr); }
 .notice-dialog.is-letter .notice-body > * { grid-area: 1 / 1; }
 .notice-dialog.is-letter .notice-close { position: sticky; top: 12px; place-self: start end; margin: 12px 12px 0 0; }
@@ -1639,6 +1639,8 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .letter-signs h3 em { color: inherit; font-size: .85em; font-weight: 700; }
 .letter-signs p { display: flex; align-items: flex-end; gap: 7px; font-size: clamp(14px, 2cqw, 16px); line-height: 1.35; }
 .letter-signs p b { flex: 1; min-width: 0; min-height: 1.35em; border-bottom: 1.5px solid currentColor; }
+/* Multiply lets the white paper of a photographed signature disappear into the box. */
+.letter-signs p b img { display: block; width: auto; max-width: 100%; height: clamp(40px, 7cqw, 54px); margin: 0 auto -3px; object-fit: contain; mix-blend-mode: multiply; }
 .letter-action { display: grid; justify-items: center; }
 .letter-button { display: inline-grid; place-items: center; min-height: 48px; padding: 8px 28px; border: 2px solid var(--letter-accent); border-radius: 999px; background: var(--letter-main); color: var(--letter-on-main); font-family: var(--sans); font-size: 16px; font-weight: 700; }
 .letter-button:focus-visible { outline: 3px solid var(--letter-ink); outline-offset: 3px; }
@@ -1662,25 +1664,30 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 /* Admin: letterhead editor. */
 .notice-thumb > span { display: grid; place-items: center; width: 100%; height: 100%; padding: 6px; border: 4px solid; border-radius: 9px; font: 700 15px/1.2 Georgia, serif; text-align: center; overflow-wrap: anywhere; }
 .notice-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.notice-live { position: sticky; top: 90px; max-height: calc(100dvh - 110px); overflow: auto; border-radius: 18px; }
-.notice-live > h3 { margin: 0 0 10px; color: var(--navy); font-size: 16px; }
+.notice-live { position: sticky; top: 90px; display: grid; gap: 10px; }
+.notice-live > h3 { margin: 0; color: var(--navy); font-size: 16px; }
+.notice-live > div { max-height: calc(100dvh - 145px); overflow: auto; border-radius: 12px; scrollbar-width: thin; scrollbar-color: var(--gold) var(--paper); }
 .notice-styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.notice-styles button { display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; border: 1px solid #ddd3c1; border-radius: 12px; background: #fff; color: #5f687a; font: inherit; font-size: 14px; line-height: 1.4; text-align: left; cursor: pointer; }
-.notice-styles svg { flex: none; margin-top: 1px; color: var(--navy); }
-.notice-styles b { display: block; color: var(--navy); font-size: 15px; }
+.notice-styles button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border: 1px solid #ddd3c1; border-radius: 12px; background: #fff; color: var(--navy); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.notice-styles svg { flex: none; }
+.notice-tabs { display: flex; gap: 20px; margin-top: -6px; overflow-x: auto; border-bottom: 1px solid #e8e0d2; scrollbar-width: none; }
+.notice-tabs button { flex: none; min-height: 46px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; background: none; color: #5a667d; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.notice-tabs button:hover { color: var(--navy); }
+.notice-tabs button[aria-pressed='true'] { border-bottom-color: var(--gold); color: var(--navy); font-weight: 700; }
+.notice-tabs button:focus-visible { outline: 3px solid var(--gold-light); outline-offset: -3px; }
 .notice-styles button:hover { border-color: var(--gold); }
 .notice-styles button[aria-pressed='true'] { border-color: var(--navy); background: #f5f7fb; box-shadow: inset 0 0 0 1px var(--navy); }
-.notice-colors { display: grid; gap: 12px; }
-.notice-presets { display: flex; flex-wrap: wrap; gap: 8px; }
-.notice-presets button { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 14px 0 10px; border: 1px solid #ddd3c1; border-radius: 999px; background: #fff; color: var(--navy); font: inherit; font-size: 14px; cursor: pointer; }
+.notice-colors { display: grid; gap: 18px; }
+.notice-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 10px; }
+.notice-presets button { display: grid; gap: 8px; padding: 7px 7px 10px; border: 1px solid #ddd3c1; border-radius: 12px; background: #fff; color: var(--navy); font: inherit; font-size: 14px; line-height: 1.25; cursor: pointer; }
 .notice-presets button:hover { border-color: var(--gold); }
 .notice-presets button[aria-pressed='true'] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); font-weight: 700; }
-.notice-presets button > span { display: flex; }
-.notice-presets i { width: 18px; height: 18px; margin-left: -5px; border: 1px solid rgba(7,23,51,.2); border-radius: 50%; }
-.notice-presets i:first-child { margin-left: 0; }
-.notice-pickers { display: flex; flex-wrap: wrap; gap: 10px 20px; }
-.notice-pickers label { display: inline-flex; align-items: center; gap: 9px; color: var(--navy); font-size: 14px; cursor: pointer; }
-.notice-pickers input { width: 46px; height: 42px; padding: 3px; border: 1px solid #ddd3c1; border-radius: 10px; background: #fff; cursor: pointer; }
+.notice-presets button > span { display: grid; grid-template-columns: 2fr 1fr 1fr; height: 38px; overflow: hidden; border: 1px solid rgba(7,23,51,.12); border-radius: 7px; }
+.notice-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.notice-pickers label { display: grid; gap: 7px; color: var(--navy); font-size: 14px; font-weight: 600; cursor: pointer; }
+.notice-pickers input { width: 100%; height: 44px; padding: 4px; border: 1px solid #ddd3c1; border-radius: 10px; background: #fff; cursor: pointer; }
+.notice-pickers input::-webkit-color-swatch-wrapper { padding: 0; }
+.notice-pickers input::-webkit-color-swatch { border: 1px solid rgba(7,23,51,.12); border-radius: 6px; }
 .notice-lines { display: grid; justify-items: start; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .notice-lines > * { width: 100%; }
 .notice-lines > .admin-btn { width: auto; min-height: 42px; }
@@ -1688,11 +1695,18 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .notice-lines .admin-field-hint { margin: 0; }
 .notice-lines .is-row { grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1.4fr) 42px; gap: 8px; align-items: center; }
 .notice-lines .is-point { grid-template-columns: 124px minmax(0, 1fr) 42px; gap: 8px; align-items: start; }
+.notice-editor .is-compact .admin-upload-control { display: flex; align-items: center; gap: 14px; padding: 10px; }
+.notice-editor .is-compact .admin-upload-preview { flex: none; width: 104px; height: 72px; }
+.notice-editor .is-compact .admin-upload-preview img { width: 100%; height: 100%; padding: 4px; object-fit: contain; }
+.notice-editor .is-compact .admin-upload-inputs { flex: 1; min-width: 0; }
+.notice-editor .is-compact .admin-upload-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.notice-editor .is-compact .admin-btn-sm { min-height: 40px; padding: 0 14px; }
+.notice-lines + .notice-lines { margin-top: 10px; }
 .notice-lines .admin-icon-btn { width: 42px; height: 44px; color: #98332e; }
 .notice-styles button:focus-visible, .notice-presets button:focus-visible, .notice-pickers input:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
-@media (max-width: 1240px) { .notice-workspace { grid-template-columns: 1fr; } .notice-live { position: static; max-height: none; width: min(720px, 100%); } }
+@media (max-width: 1240px) { .notice-workspace { grid-template-columns: 1fr; } .notice-live { position: static; width: min(720px, 100%); } .notice-live > div { max-height: none; } }
 @media (max-width: 640px) {
-  .notice-styles { grid-template-columns: 1fr; }
+  .notice-styles button { gap: 8px; padding: 8px 10px; }
   .notice-lines .is-row, .notice-lines .is-point { grid-template-columns: minmax(0, 1fr) 42px; padding-bottom: 10px; border-bottom: 1px solid #f1ece2; }
   .notice-lines .is-row input, .notice-lines .is-point textarea { grid-column: 1 / -1; }
   .notice-lines .admin-icon-btn { grid-row: 1; grid-column: 2; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus, X } from 'lucide-react';
+import ImageUploadField from '@/components/admin/image-upload-field';
 import { MAX_NOTICE_LINES, colorPresets, contrast, noticeColors, noticeIcons, type NoticeColors, type NoticeDesign, type NoticeIcon } from '@/lib/notice-design';
 
 type Props = { design: NoticeDesign; onChange: (values: Partial<NoticeDesign>) => void };
@@ -49,9 +50,14 @@ export function NoticeLineFields({ design, onChange }: Props) {
 const textFields = [
   ['prepared_name', 'Prepared by', 'Name'], ['prepared_role', 'Their designation', 'e.g. Office Manager'],
   ['approved_name', 'Approved by', 'Name'], ['approved_role', 'Their designation', 'e.g. Director'],
-  ['issued_on', 'Notice date', 'e.g. 5 January 2027'], ['footer', 'Line at the bottom', ''],
+  ['issued_on', 'Notice date', 'e.g. 5 January 2027'],
 ] as const;
 
+const signatureFields = [['prepared_signature', 'Prepared by signature'], ['approved_signature', 'Approved by signature']] as const;
+
 export function NoticeSignFields({ design, onChange }: Props) {
-  return <fieldset className="notice-lines"><legend>Names and footer</legend><label className="admin-check"><input type="checkbox" checked={design.show_signs} onChange={(event) => onChange({ show_signs: event.target.checked })}/><span>Show the Prepared By and Approved By boxes. Anything left empty shows a blank line.</span></label><div className="notice-fields">{textFields.map(([key, label, placeholder]) => <label className="admin-field" key={key}><span className="admin-field-label">{label}</span><input maxLength={80} value={design[key]} placeholder={placeholder} onChange={(event) => onChange({ [key]: event.target.value })}/></label>)}</div></fieldset>;
+  return <fieldset className="notice-lines" aria-label="Signatures"><label className="admin-check"><input type="checkbox" checked={design.show_signs} onChange={(event) => onChange({ show_signs: event.target.checked })}/><span>Show the Prepared By and Approved By boxes. Anything left empty shows a blank line.</span></label>{design.show_signs && <div className="notice-fields">{textFields.map(([key, label, placeholder]) => <label className="admin-field" key={key}><span className="admin-field-label">{label}</span><input maxLength={80} value={design[key]} placeholder={placeholder} onChange={(event) => onChange({ [key]: event.target.value })}/></label>)}</div>}
+    {design.show_signs && <div className="notice-fields notice-signatures">{signatureFields.map(([key, label]) => <ImageUploadField key={key} label={label} value={design[key] ?? ''} onChange={(value) => onChange({ [key]: value })} accept="image/jpeg,image/png,image/webp" compact/>)}</div>}
+    {design.show_signs && <p className="admin-field-hint">For a clean signature, sign on white paper, take a clear photo and crop it close. Anyone who opens the notice can copy it, so leave it empty if you prefer.</p>}
+  </fieldset>;
 }

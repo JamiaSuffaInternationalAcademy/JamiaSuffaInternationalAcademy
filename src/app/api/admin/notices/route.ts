@@ -53,6 +53,8 @@ function readDesign(value: unknown): NoticeDesign | null {
     show_signs: design.show_signs === true,
     prepared_name: text('prepared_name', 'Prepared by'), prepared_role: text('prepared_role', 'Designation'),
     approved_name: text('approved_name', 'Approved by'), approved_role: text('approved_role', 'Designation'),
+    prepared_signature: readLink(design.prepared_signature, 'Prepared by signature') ?? '',
+    approved_signature: readLink(design.approved_signature, 'Approved by signature') ?? '',
     issued_on: text('issued_on', 'Notice date'),
     footer: text('footer', 'Line at the bottom'),
   };
