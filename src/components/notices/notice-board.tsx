@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, Megaphone } from 'lucide-react';
 import NoticeDialog from '@/components/notices/notice-dialog';
-import { readableOn } from '@/lib/notice-design';
+import NoticeLetter from '@/components/notices/notice-letter';
 import type { ListedNotice } from '@/lib/notices';
 
 // A fixed time zone keeps the server and every visitor on the same date.
@@ -14,7 +14,7 @@ export default function NoticeBoard({ notices }: { notices: ListedNotice[] }) {
   return <>
     <ul className="notice-board">{notices.map((notice) => <li key={notice.id}>
       <div className="notice-board-cover">{notice.design
-        ? <span style={{ background: notice.design.primary, borderColor: notice.design.accent, color: readableOn(notice.design.primary) }}>{notice.design.heading || 'NOTICE'}</span>
+        ? <div className="notice-board-sheet" aria-hidden="true"><NoticeLetter title={notice.title} message={notice.message} logo={notice.image_url} design={notice.design}/></div>
         : notice.image_url ? <img src={notice.image_url} alt="" loading="lazy"/> : <Megaphone size={34} aria-hidden="true"/>}</div>
       <div className="notice-board-text">
         <time dateTime={notice.starts_at ?? notice.created_at}>{noticeDate(notice)}</time>

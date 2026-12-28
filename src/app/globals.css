@@ -1634,13 +1634,13 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .letter li svg { width: 24px; height: 24px; }
 .letter li p { font-size: clamp(15px, 2.3cqw, 18px); line-height: 1.25; }
 .letter-signs { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2.6cqw, 20px); padding: 0 clamp(0px, 1.7cqw, 14px); }
-.letter-signs > div { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 4px clamp(10px, 2cqw, 16px) 14px; border: 2px solid var(--letter-main); border-radius: 13px; background: var(--letter-box); color: var(--letter-on-box); }
+.letter-signs > div { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 4px clamp(10px, 2cqw, 16px) 14px; border: 2px solid var(--letter-main); border-radius: 13px; background: var(--letter-box); color: var(--letter-on-box); }
 .letter-signs h3 { display: grid; place-content: center; justify-self: center; width: 78%; min-height: 40px; margin-bottom: 3px; padding: 4px 8px; border-radius: 11px; background: var(--letter-main); color: var(--letter-on-main); font-family: inherit; font-size: clamp(15px, 2.4cqw, 19px); line-height: 1.1; text-align: center; }
 .letter-signs h3 em { color: inherit; font-size: .85em; font-weight: 700; }
-.letter-signs p { display: flex; align-items: flex-end; gap: 7px; font-size: clamp(14px, 2cqw, 16px); line-height: 1.35; }
-.letter-signs p b { flex: 1; min-width: 0; min-height: 1.35em; border-bottom: 1.5px solid currentColor; }
+.letter-signs p { display: flex; align-items: flex-end; gap: 7px; min-height: 36px; font-size: clamp(14px, 2cqw, 16px); line-height: 1.35; }
+.letter-signs p b { position: relative; flex: 1; min-width: 0; min-height: 1.35em; border-bottom: 1.5px solid currentColor; text-align: center; }
 /* Multiply lets the white paper of a photographed signature disappear into the box. */
-.letter-signs p b img { display: block; width: auto; max-width: 100%; height: clamp(40px, 7cqw, 54px); margin: 0 auto -3px; object-fit: contain; mix-blend-mode: multiply; }
+.letter-signs p b img { position: absolute; bottom: -7px; left: 50%; width: auto; max-width: 100%; height: 48px; object-fit: contain; transform: translateX(-50%); mix-blend-mode: multiply; }
 .letter-action { display: grid; justify-items: center; }
 .letter-button { display: inline-grid; place-items: center; min-height: 48px; padding: 8px 28px; border: 2px solid var(--letter-accent); border-radius: 999px; background: var(--letter-main); color: var(--letter-on-main); font-family: var(--sans); font-size: 16px; font-weight: 700; }
 .letter-button:focus-visible { outline: 3px solid var(--letter-ink); outline-offset: 3px; }
@@ -1722,9 +1722,11 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .notice-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
 .notice-board li { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; transition: border-color 180ms ease, box-shadow 180ms ease; }
 .notice-board li:hover { border-color: var(--gold); box-shadow: 0 14px 34px rgba(16,38,80,.1); }
-.notice-board-cover { display: grid; place-items: center; height: 170px; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--gold); }
-.notice-board-cover img { width: 100%; height: 170px; object-fit: cover; object-position: top; }
-.notice-board-cover > span { display: grid; place-items: center; width: 100%; height: 100%; padding: 12px; border: 7px solid; font: 700 30px/1.15 Georgia, serif; text-align: center; overflow-wrap: anywhere; }
+.notice-board-cover { position: relative; display: grid; place-items: center; height: 250px; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--gold); }
+.notice-board-cover > img { width: 100%; height: 250px; object-fit: cover; object-position: top; }
+/* The real notice at half size: laid out twice as wide, then scaled down. */
+.notice-board-sheet { position: absolute; inset: 16px 16px 0; }
+.notice-board-sheet .letter { width: 200%; transform: scale(.5); transform-origin: 0 0; box-shadow: 0 8px 30px rgba(7,23,51,.16); }
 .notice-board-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 9px; padding: 19px 20px 20px; }
 .notice-board-text time { color: #80551a; font-size: 14px; font-weight: 600; }
 .notice-board-text h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
