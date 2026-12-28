@@ -20,6 +20,7 @@ import {
   Landmark,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   MessageSquareText,
   Phone,
@@ -189,6 +190,7 @@ function AdminChrome({ user, children }: { user: AdminUser; children: ReactNode 
       return 'All Enquiries';
     }
     if (pathname.startsWith('/admin/notifications')) return 'Notifications';
+    if (pathname.startsWith('/admin/notices')) return 'Popup Notices';
     if (pathname.startsWith('/admin/settings')) return 'Website Settings';
     if (pathname.startsWith('/admin/media')) return 'Media Library';
     if (pathname.startsWith('/admin/donations')) return 'Donations & Support';
@@ -221,6 +223,7 @@ function AdminChrome({ user, children }: { user: AdminUser; children: ReactNode 
         { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
         { label: 'Donations & Support', href: '/admin/donations', icon: HeartHandshake },
         { label: 'Fee Management', href: '/admin/fees', icon: FileText },
+        { label: 'Popup Notices', href: '/admin/notices', icon: Megaphone },
         { label: 'Notifications', href: '/admin/notifications', icon: Bell, badge: unread },
         { label: 'All Enquiries', href: '/admin/enquiries', icon: Inbox },
       ],
