@@ -88,12 +88,13 @@ export default function NoticeEditor({ initial, saving, onCancel, onSave }: { in
         <div className="notice-fields"><label className="admin-field"><span className="admin-field-label">Button text <small>(optional)</small></span><input maxLength={40} value={draft.link_label ?? ''} onChange={(event) => change({ link_label: event.target.value || null })} placeholder="e.g. Apply now"/></label><label className="admin-field"><span className="admin-field-label">Button link <small>(optional)</small></span><input maxLength={1000} value={draft.link_url ?? ''} onChange={(event) => change({ link_url: event.target.value.trim() || null })} placeholder="/admissions or https://…"/></label></div>
       </section>
       <section>
-        <h3>When to show it</h3>
-        <label className="admin-check"><input type="checkbox" checked={draft.is_active} onChange={(event) => change({ is_active: event.target.checked })}/><span>Show this notice on the website</span></label>
-        <div className="notice-fields"><label className="admin-field"><span className="admin-field-label">Start <small>(empty means now)</small></span><input type="datetime-local" value={toLocalInput(draft.starts_at)} onChange={(event) => change({ starts_at: fromLocalInput(event.target.value) })}/></label><label className="admin-field"><span className="admin-field-label">End <small>(empty means until you switch it off)</small></span><input type="datetime-local" value={toLocalInput(draft.ends_at)} onChange={(event) => change({ ends_at: fromLocalInput(event.target.value) })}/></label></div>
+        <h3>Where and when to show it</h3>
+        <label className="admin-check"><input type="checkbox" checked={draft.is_active} onChange={(event) => change({ is_active: event.target.checked })}/><span>Open as a popup on the website</span></label>
+        <label className="admin-check"><input type="checkbox" checked={draft.is_published} onChange={(event) => change({ is_published: event.target.checked })}/><span>List on the Notices page. It stays there after the popup ends.</span></label>
+        <div className="notice-fields"><label className="admin-field"><span className="admin-field-label">Start <small>(empty means now)</small></span><input type="datetime-local" value={toLocalInput(draft.starts_at)} onChange={(event) => change({ starts_at: fromLocalInput(event.target.value) })}/></label><label className="admin-field"><span className="admin-field-label">End <small>(popup only; empty means until you stop it)</small></span><input type="datetime-local" value={toLocalInput(draft.ends_at)} onChange={(event) => change({ ends_at: fromLocalInput(event.target.value) })}/></label></div>
       </section>
       <section>
-        <h3>Where and how often</h3>
+        <h3>Popup settings</h3>
         <div className="notice-fields">
           <Options label="Pages" value={draft.pages} options={pageOptions} onChange={(pages) => change({ pages })}/>
           <Options label="How often each visitor sees it" value={draft.frequency} options={frequencyOptions} onChange={(frequency) => change({ frequency })}/>

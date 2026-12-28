@@ -26,12 +26,14 @@ export function SiteHeader({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
     ...settings.navbar.links,
     { label: 'Campus & Facilities', href: '/campus-facilities' },
     { label: 'Boarding', href: '/boarding' },
+    { label: 'Notices', href: '/notices' },
     { label: 'Support Us', href: '/donate' },
     { label: 'Pay Fees', href: '/fee-payment' },
   ].map((link) => [link.href, link])).values());
   const primaryHrefs = new Set(['/about-us', '/programs', '/admissions', '/contact']);
   const primaryLinks = links.filter((link) => primaryHrefs.has(link.href));
   const moreLinks = [
+    { label: 'Notices', href: '/notices' },
     { label: 'Academics', href: '/academics' },
     { label: 'Gallery', href: '/gallery' },
     { label: 'Campus Facility', href: '/campus-facilities' },
@@ -87,6 +89,7 @@ export function SiteFooter({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
     ...settings.navbar.links,
     { label: 'Campus & Facilities', href: '/campus-facilities' },
     { label: 'Boarding', href: '/boarding' },
+    { label: 'Notices', href: '/notices' },
     { label: 'Support Us', href: '/donate' },
     { label: 'Pay Fees', href: '/fee-payment' },
   ].map((link) => [link.href, link])).values());
@@ -105,7 +108,7 @@ export function SiteFooter({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
           <strong>{settings.trustName}</strong>
           <p>{settings.footer.description}</p>
         </div>
-        <div><h3>Explore</h3>{links.slice(0, 4).map((link) => <Link key={`${link.href}-${link.label}`} href={link.href}>{link.label}</Link>)}</div>
+        <div><h3>Explore</h3>{links.slice(0, 4).map((link) => <Link key={`${link.href}-${link.label}`} href={link.href}>{link.label}</Link>)}<Link href="/notices">Notices</Link></div>
         <div><h3>Admissions</h3><Link href="/admissions">Apply now</Link><Link href="/academics">Academic journey</Link><Link href="/contact">Ask a question</Link></div>
         <div className="footer-contact" id="footer-contact">
           <h3>Contact</h3>
