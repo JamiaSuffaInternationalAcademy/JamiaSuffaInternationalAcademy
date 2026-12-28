@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const method = readText(body.method, 'Payment method', 20);
     if (method !== 'upi' && method !== 'bank_transfer') throw new Error('Choose bank transfer or QR code payment.');
     const studentName = readPersonName(body.student_name, 'Student name');
-    const admissionNumber = readText(body.admission_number, 'Admission number', 60);
+    const admissionNumber = readText(body.admission_number, 'Enrolment number', 60);
     const studentClass = readText(body.student_class, 'Class', 60);
     const guardianName = readPersonName(body.guardian_name, 'Parent or guardian name');
     const guardianEmail = readOptionalEmail(body.guardian_email);

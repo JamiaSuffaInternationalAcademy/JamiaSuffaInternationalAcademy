@@ -36,7 +36,7 @@ export function toRecord(kind: PaymentKind, row: FeePayment | Donation): Payment
   ];
   if (kind === 'fee') {
     const fee = row as FeePayment;
-    return { ...fee, title: fee.student_name, subtitle: `Admission no. ${fee.admission_number} · ${fee.student_class}`, purpose: fee.fee_categories?.name || fee.fee_category_slug, people: [{ label: 'Guardian', value: fee.guardian_name }, ...contact(fee.guardian_mobile, fee.guardian_email)], proofUrl, receiptUrl: verified ? `/api/fee-payments/receipt?feePaymentId=${fee.id}&token=${fee.receipt_token}` : '' };
+    return { ...fee, title: fee.student_name, subtitle: `Enrolment no. ${fee.admission_number} · ${fee.student_class}`, purpose: fee.fee_categories?.name || fee.fee_category_slug, people: [{ label: 'Guardian', value: fee.guardian_name }, ...contact(fee.guardian_mobile, fee.guardian_email)], proofUrl, receiptUrl: verified ? `/api/fee-payments/receipt?feePaymentId=${fee.id}&token=${fee.receipt_token}` : '' };
   }
   const donation = row as Donation;
   return { ...donation, title: donation.donor_name || 'Anonymous donor', subtitle: donation.donor_mobile || donation.donor_email || 'No contact details', purpose: donation.donation_categories?.name || donation.category_slug, people: [{ label: 'Donor', value: donation.donor_name || 'Asked to stay anonymous' }, ...contact(donation.donor_mobile, donation.donor_email)], proofUrl, receiptUrl: verified ? `/api/donations/receipt?donationId=${donation.id}&token=${donation.receipt_token}` : '' };

@@ -20,7 +20,7 @@ const views: { value: PaymentView; label: string; empty: string }[] = [
 ];
 
 const kinds = {
-  fee: { endpoint: '/api/admin/fees', person: 'Student', purpose: 'Fee', search: 'Student, admission no., guardian, mobile or UTR', allCategories: 'All fee types', none: 'No fee payments have been submitted yet.' },
+  fee: { endpoint: '/api/admin/fees', person: 'Student', purpose: 'Fee', search: 'Student, enrolment no., guardian, mobile or UTR', allCategories: 'All fee types', none: 'No fee payments have been submitted yet.' },
   donation: { endpoint: '/api/admin/donations', person: 'Donor', purpose: 'Donation', search: 'Donor name, mobile, email or UTR', allCategories: 'All categories', none: 'No donations have been submitted yet.' },
 };
 
