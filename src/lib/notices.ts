@@ -1,4 +1,6 @@
 // Shared by the public popup, the admin editor and the API routes.
+import type { NoticeDesign } from '@/lib/notice-design';
+
 export type PublicNotice = {
   id: string;
   title: string;
@@ -13,12 +15,14 @@ export type PublicNotice = {
   size: 'small' | 'medium' | 'large';
   delay_seconds: number;
   auto_close_seconds: number;
+  /** Set for a letterhead notice; image_url is then its logo. */
+  design: NoticeDesign | null;
   updated_at: string;
 };
 
 export type Notice = PublicNotice & { image_file_id: string | null; is_active: boolean; starts_at: string | null; ends_at: string | null; created_at: string };
 
-export const publicNoticeFields = 'id,title,message,image_url,show_text,link_url,link_label,pages,frequency,display,size,delay_seconds,auto_close_seconds,updated_at';
+export const publicNoticeFields = 'id,title,message,image_url,show_text,link_url,link_label,pages,frequency,display,size,delay_seconds,auto_close_seconds,design,updated_at';
 export const pageOptions = { home: 'Home page only', all: 'Every page' } as const;
 export const frequencyOptions = { always: 'Every time a page loads', session: 'Once per visit', daily: 'Once a day', once: 'Only once ever' } as const;
 export const displayOptions = { center: 'Centre popup', corner: 'Small card in the corner' } as const;

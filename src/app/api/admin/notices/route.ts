@@ -1,6 +1,7 @@
 import { requireAdminApi } from '@/lib/admin-auth';
 import { displayOptions, frequencyOptions, isSafeLink, pageOptions, sizeOptions } from '@/lib/notices';
-import { jsonError, readBoolean, readInteger, readText, readUuid } from '@/lib/validation';
+import { HEX_COLOR, MAX_NOTICE_LINES, noticeIcons, type NoticeDesign, type NoticeIcon } from '@/lib/notice-design';
+import { jsonError, readBoolean, readInteger, readRecord, readText, readUuid } from '@/lib/validation';
 
 const noStore = { 'Cache-Control': 'no-store' };
 const unauthorized = () => Response.json({ error: 'Unauthorized' }, { status: 401, headers: noStore });
@@ -24,6 +25,38 @@ function readDate(value: unknown, field: string) {
   return new Date(time).toISOString();
 }
 
+function readLines(value: unknown, field: string) {
+  if (!Array.isArray(value) || value.length > MAX_NOTICE_LINES) throw new Error(`${field}: use at most ${MAX_NOTICE_LINES}.`);
+  return value.map((item) => {
+    const line = readRecord(item, field);
+    return { line, icon: readOption(line.icon, `${field} icon`, noticeIcons) as NoticeIcon };
+  });
+}
+
+/** Builds the design from known fields only, so nothing unexpected is stored or styled. */
+function readDesign(value: unknown): NoticeDesign | null {
+  if (value === null || value === undefined) return null;
+  const design = readRecord(value, 'Design');
+  const color = (key: string) => {
+    const hex = design[key];
+    if (typeof hex !== 'string' || !HEX_COLOR.test(hex)) throw new Error('Choose valid colours.');
+    return hex.toLowerCase();
+  };
+  const text = (key: string, field: string, max = 80) => readText(design[key], field, max, false) ?? '';
+  return {
+    primary: color('primary'), accent: color('accent'), highlight: color('highlight'), paper: color('paper'),
+    heading: text('heading', 'Heading', 40),
+    tagline: text('tagline', 'Line under the academy name'),
+    greeting: text('greeting', 'Greeting', 120),
+    rows: readLines(design.rows, 'Details').map(({ line, icon }) => ({ icon, label: readText(line.label, 'Detail label', 60) ?? '', value: readText(line.value, 'Date or detail', 120) ?? '' })),
+    points: readLines(design.points, 'Instructions').map(({ line, icon }) => ({ icon, text: readText(line.text, 'Instruction', 300) ?? '' })),
+    prepared_name: text('prepared_name', 'Prepared by'), prepared_role: text('prepared_role', 'Designation'),
+    approved_name: text('approved_name', 'Approved by'), approved_role: text('approved_role', 'Designation'),
+    issued_on: text('issued_on', 'Notice date'),
+    footer: text('footer', 'Line at the bottom'),
+  };
+}
+
 function readNotice(body: Record<string, unknown>) {
   const starts_at = readDate(body.starts_at, 'Start time');
   const ends_at = readDate(body.ends_at, 'End time');
@@ -43,6 +76,7 @@ function readNotice(body: Record<string, unknown>) {
     display: readOption(body.display, 'style', displayOptions),
     size: readOption(body.size, 'size', sizeOptions),
     delay_seconds: readInteger(body.delay_seconds, 'Delay', 0, 60),
+    design: readDesign(body.design),
     auto_close_seconds: readInteger(body.auto_close_seconds, 'Auto close', 0, 120),
     is_active: readBoolean(body.is_active, 'Show on website'),
     starts_at,
