@@ -1696,8 +1696,8 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .notice-lines > .admin-btn { width: auto; min-height: 42px; }
 .notice-lines legend { margin-bottom: 9px; padding: 0; color: var(--navy); font-size: 15px; font-weight: 700; }
 .notice-lines .admin-field-hint { margin: 0; }
-.notice-lines .is-row { grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1.4fr) 42px; gap: 8px; align-items: center; }
-.notice-lines .is-point { grid-template-columns: 124px minmax(0, 1fr) 42px; gap: 8px; align-items: start; }
+.notice-lines .is-row { grid-template-columns: 158px minmax(0, 1fr) minmax(0, 1.4fr) 42px; gap: 8px; align-items: center; }
+.notice-lines .is-point { grid-template-columns: 158px minmax(0, 1fr) 42px; gap: 8px; align-items: start; }
 .notice-editor .is-compact .admin-upload-control { display: flex; align-items: center; gap: 14px; padding: 10px; }
 .notice-editor .is-compact .admin-upload-preview { flex: none; width: 104px; height: 72px; }
 .notice-editor .is-compact .admin-upload-preview img { width: 100%; height: 100%; padding: 4px; object-fit: contain; }
@@ -1739,3 +1739,18 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .notice-board-text button:focus-visible { outline: 0; }
 .notice-board-text button:focus-visible::after { outline: 3px solid var(--gold); outline-offset: -3px; }
 @media (max-width: 720px) { .notices-page { padding: 44px 0 60px; } }
+
+/* Admin dropdowns in the website's colours. Browsers without customisable selects keep their own list. */
+@supports (appearance: base-select) {
+  .admin-content select { appearance: base-select; display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow: hidden; white-space: nowrap; cursor: pointer; }
+  .admin-content select::picker(select) { appearance: base-select; margin: 6px 0; padding: 6px; border: 1px solid #ddd3c1; border-radius: 12px; background: #fff; color: var(--navy); box-shadow: 0 16px 40px rgba(16,38,80,.16); scrollbar-width: thin; scrollbar-color: var(--gold) var(--paper); }
+  .admin-content select::picker-icon { color: var(--gold); transition: rotate 160ms ease; }
+  .admin-content select:open { border-color: var(--gold); }
+  .admin-content select:open::picker-icon { rotate: 180deg; }
+  .admin-content select option { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 12px; border-radius: 8px; background: transparent; color: var(--navy); font-size: 15px; cursor: pointer; }
+  .admin-content select option:hover, .admin-content select option:focus-visible { outline: 0; background: #f7efdd; color: var(--navy); }
+  .admin-content select option:checked { background: var(--navy); color: #fff; font-weight: 700; }
+  .admin-content select option:checked:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .admin-content select option::checkmark { order: 1; margin-left: auto; color: var(--gold-light); }
+  .admin-content select option:disabled { color: #8e93a0; cursor: not-allowed; }
+}
