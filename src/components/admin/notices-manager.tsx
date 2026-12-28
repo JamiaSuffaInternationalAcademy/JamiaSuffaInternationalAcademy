@@ -7,7 +7,7 @@ import { useConfirm } from '@/components/admin/confirm-dialog';
 import NoticeEditor, { type NoticeDraft } from '@/components/admin/notice-editor';
 import { useToast } from '@/components/admin/toast-provider';
 import NoticeDialog from '@/components/notices/notice-dialog';
-import { readableOn } from '@/lib/notice-design';
+import NoticeLetter from '@/components/notices/notice-letter';
 import { displayOptions, frequencyOptions, noticeStatus, pageOptions, type Notice } from '@/lib/notices';
 
 const blankNotice: NoticeDraft = { title: '', message: '', image_url: null, image_file_id: null, show_text: true, link_url: null, link_label: null, pages: 'home', frequency: 'session', display: 'center', size: 'medium', delay_seconds: 1, auto_close_seconds: 0, design: null, is_active: true, is_published: true, starts_at: null, ends_at: null };
@@ -101,7 +101,7 @@ export default function NoticesManager() {
       : <ul className="notice-list">{notices.map((notice) => {
         const status = noticeStatus(notice, now);
         return <li className="admin-card" key={notice.id}>
-          <div className="notice-thumb">{notice.design ? <span style={{ background: notice.design.primary, borderColor: notice.design.accent, color: readableOn(notice.design.primary) }}>{notice.design.heading || 'NOTICE'}</span> : notice.image_url ? <img src={notice.image_url} alt="" loading="lazy"/> : <ImageIcon size={24} aria-hidden="true"/>}</div>
+          <div className="notice-thumb">{notice.design ? <div className="notice-thumb-sheet" aria-hidden="true"><NoticeLetter title={notice.title} message={notice.message} logo={notice.image_url} design={notice.design}/></div> : notice.image_url ? <img src={notice.image_url} alt="" loading="lazy"/> : <ImageIcon size={24} aria-hidden="true"/>}</div>
           <div className="notice-info">
             <div><h3>{notice.title}</h3><span className={`admin-status fee-state is-${status.tone}`}>{status.label}</span></div>
             <p>{schedule(notice)}</p>
