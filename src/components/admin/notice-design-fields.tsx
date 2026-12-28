@@ -57,7 +57,7 @@ const signatureFields = [['prepared_signature', 'Prepared by signature'], ['appr
 
 export function NoticeSignFields({ design, onChange }: Props) {
   return <fieldset className="notice-lines" aria-label="Signatures"><label className="admin-check"><input type="checkbox" checked={design.show_signs} onChange={(event) => onChange({ show_signs: event.target.checked })}/><span>Show the Prepared By and Approved By boxes. Anything left empty shows a blank line.</span></label>{design.show_signs && <div className="notice-fields">{textFields.map(([key, label, placeholder]) => <label className="admin-field" key={key}><span className="admin-field-label">{label}</span><input maxLength={80} value={design[key]} placeholder={placeholder} onChange={(event) => onChange({ [key]: event.target.value })}/></label>)}</div>}
-    {design.show_signs && <div className="notice-fields notice-signatures">{signatureFields.map(([key, label]) => <ImageUploadField key={key} label={label} value={design[key] ?? ''} onChange={(value) => onChange({ [key]: value })} accept="image/jpeg,image/png,image/webp" compact/>)}</div>}
-    {design.show_signs && <p className="admin-field-hint">For a clean signature, sign on white paper, take a clear photo and crop it close. Anyone who opens the notice can copy it, so leave it empty if you prefer.</p>}
+    {design.show_signs && <div className="notice-fields notice-signatures">{signatureFields.map(([key, label]) => <ImageUploadField key={key} label={label} value={design[key] ?? ''} onChange={(value) => onChange({ [key]: value })} accept="image/jpeg,image/png,image/webp" compact helper="Upload a signature without a background (transparent PNG)."/>)}</div>}
+    {design.show_signs && <p className="admin-field-hint">No transparent PNG? Sign on plain white paper, take a clear photo and crop it close to the signature. Anyone who opens the notice can copy it, so leave it empty if you prefer.</p>}
   </fieldset>;
 }
