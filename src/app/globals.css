@@ -104,7 +104,8 @@ h1 em, h2 em { color: var(--gold); font-style: normal; font-weight: 700; }
 .stat-item span { color: var(--muted); font-size: 13px; }
 
 .section { position: relative; padding: 76px 0; }
-.patterned-section { background-color: var(--ivory); }
+/* Clip the pattern, which hangs over the edge and would otherwise make phones scroll sideways. */
+.patterned-section { position: relative; overflow-x: clip; background-color: var(--ivory); }
 .patterned-section::before { right: -80px; top: 36px; }
 .section-heading { position: relative; z-index: 1; margin-bottom: 40px; text-align: center; }
 .section-heading .kicker { justify-content: center; }
@@ -1646,7 +1647,13 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .letter-plaque p span { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: .88em; font-style: italic; }
 .letter-plaque p span::before, .letter-plaque p span::after { content: ''; flex: 0 1 44px; border-top: 1.5px solid currentColor; }
 @container (max-width: 520px) {
-  .letter header { padding-right: 34px; }
+  /* Leaves room for the close button beside the academy name. */
+  .notice-dialog .letter header { padding-right: 44px; }
+  .letter .letter-name { font-size: 12px; }
+  .letter .letter-tagline { padding-inline: 1em; font-size: 11px; }
+  .letter-plaque p { padding-inline: 28px; text-wrap: balance; }
+  .letter-plaque p span { gap: 8px; }
+  .letter-plaque p span::before, .letter-plaque p span::after { flex-basis: 16px; }
   .letter dl > div { grid-template-columns: 1fr; }
   .letter dt { min-height: 42px; }
   .letter dd { padding: 6px 6px 8px; }
@@ -1654,6 +1661,14 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
   .letter-signs { grid-template-columns: 1fr; }
   .letter-signs h3 { min-height: 34px; }
   .letter-heading b { padding-inline: 1.7em; }
+}
+
+@container (max-width: 300px) {
+  .letter-heading b { padding-inline: 1.1em; font-size: 21px; text-align: center; }
+  .letter .letter-name { font-size: 10px; }
+  .letter .letter-tagline { padding-inline: .9em; font-size: 10px; text-wrap: balance; }
+  .letter dl { padding-inline: 5px; }
+  .letter dd { font-size: 14px; }
 }
 
 /* Admin: letterhead editor. */
@@ -1713,7 +1728,7 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 
 /* Public notices page. */
 .notices-page { min-height: 70vh; padding: 64px 0 84px; }
-.notices-page .shell { display: grid; gap: 34px; }
+.notices-page .shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; }
 .notices-page header h1 { margin: 0 0 14px; }
 .notices-page header p { max-width: 590px; margin: 0; color: var(--muted); font-size: 17px; }
 .notices-empty { margin: 0; padding: 34px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: #505b70; font-size: 16px; text-align: center; }
@@ -1733,7 +1748,13 @@ html:has(.notice-dialog.is-center[open]) { overflow: hidden; }
 .notice-board-text button::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
 .notice-board-text button:focus-visible { outline: 0; }
 .notice-board-text button:focus-visible::after { outline: 3px solid var(--gold); outline-offset: -3px; }
-@media (max-width: 720px) { .notices-page { padding: 44px 0 60px; } }
+@media (max-width: 720px) {
+  .notices-page { padding: 32px 0 52px; }
+  .notices-page .shell { gap: 24px; }
+  /* One card per row: show the whole banner instead of cutting it. */
+  .notice-board-cover:has(> img) { height: auto; }
+  .notice-board-cover > img { height: auto; max-height: 620px; }
+}
 
 /* Admin dropdowns in the website's colours. Browsers without customisable selects keep their own list. */
 @supports (appearance: base-select) {
