@@ -49,6 +49,7 @@ export function toRecord(kind: PaymentKind, row: FeePayment | Donation): Payment
 
 export async function sendAdminRequest(url: string, method: 'POST' | 'PATCH', body: Record<string, unknown>, fallback: string) {
   const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const result = await response.json().catch(() => ({})) as { error?: string };
+  const result = await response.json().catch(() => ({})) as { error?: string; data?: { receipt_number?: string | null; receipt_token?: string | null } };
   if (!response.ok) throw new Error(result.error || fallback);
+  return result;
 }

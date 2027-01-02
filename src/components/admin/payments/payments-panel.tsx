@@ -73,10 +73,12 @@ export default function PaymentsPanel({ kind, categories }: { kind: PaymentKind;
     if (!confirmed) return;
     setSaving(true);
     try {
-      await sendAdminRequest(text.endpoint, 'PATCH', { id: payment.id, payment_status: status }, 'Payment could not be updated.');
-      toast(approve ? 'Payment approved and receipt issued.' : 'Payment rejected.', 'success');
+      const response = await sendAdminRequest(text.endpoint, 'PATCH', { id: payment.id, payment_status: status }, 'Payment could not be updated.');
+      const receiptIssued = Boolean(response.data?.receipt_number && response.data?.receipt_token);
+      toast(approve ? receiptIssued ? 'Payment approved and receipt issued.' : 'Payment approved, but its receipt is unavailable. Contact the administrator.' : 'Payment rejected.', approve && !receiptIssued ? 'error' : 'success');
       setSelected(null);
-      if (rows.length === 1 && page > 1) setPage(page - 1);
+      if (approve) { setView('verified'); setPage(1); setReload((value) => value + 1); }
+      else if (rows.length === 1 && page > 1) setPage(page - 1);
       else setReload((value) => value + 1);
     } catch (reason) {
       toast(reason instanceof Error ? reason.message : 'Payment could not be updated.', 'error');
@@ -104,7 +106,7 @@ export default function PaymentsPanel({ kind, categories }: { kind: PaymentKind;
             <td data-label="Amount"><strong>{rupees(row.amount_paise)}</strong><small>{methodName(row.payment_method)}</small></td>
             <td data-label="UTR"><span className="fee-utr">{row.transaction_id || '—'}</span>{row.payment_proof_file_id && <small>Screenshot attached</small>}</td>
             <td data-label="Status"><span className={`admin-status fee-state is-${state.tone}`}>{state.label}</span>{row.receipt_number && <small>{row.receipt_number}</small>}</td>
-            <td><button type="button" className={`admin-btn admin-btn-sm ${state.tone === 'review' ? 'admin-btn-primary' : 'admin-btn-outline'}`} onClick={() => setSelected(row)} aria-label={`${state.tone === 'review' ? 'Review' : 'View'} payment from ${row.title}`}>{state.tone === 'review' ? 'Review' : 'View'}</button></td>
+            <td><button type="button" className={`admin-btn admin-btn-sm ${state.tone === 'review' ? 'admin-btn-primary' : 'admin-btn-outline'}`} onClick={() => setSelected(row)} aria-label={`${state.tone === 'review' ? 'Review' : 'View'} payment from ${row.title}`}>{state.tone === 'review' ? 'Review' : 'View'}</button>{row.receiptUrl && <a className="admin-btn admin-btn-sm admin-btn-outline" href={row.receiptUrl} aria-label={`Download receipt for ${row.title}`}>Receipt</a>}</td>
           </tr>; })}</tbody>
         </table>
         <div className="admin-pagination"><span>Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(total, page * PAGE_SIZE)} of {total}</span>{totalPages > 1 && <div><button type="button" className="admin-btn admin-btn-sm admin-btn-outline" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)}>Previous</button><span className="admin-page-indicator">{page} / {totalPages}</span><button type="button" className="admin-btn admin-btn-sm admin-btn-outline" disabled={page >= totalPages || loading} onClick={() => setPage(page + 1)}>Next</button></div>}</div>

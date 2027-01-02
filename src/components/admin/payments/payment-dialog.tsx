@@ -34,7 +34,8 @@ export default function PaymentDialog({ payment, saving, onClose, onReview }: Pr
           {payment.people.map(({ label, value, href }) => <div key={label}><dt>{label}</dt><dd>{!value ? 'Not given' : href ? <a href={href}>{value}</a> : value}</dd></div>)}
           <div><dt>Submitted</dt><dd>{dateTime(payment.created_at)}</dd></div>
           {payment.verified_at && <div><dt>Approved</dt><dd>{dateTime(payment.verified_at)}</dd></div>}
-          {payment.receipt_number && <div><dt>Receipt</dt><dd>{payment.receipt_number}</dd></div>}
+          {payment.receipt_number && <div><dt>Receipt number</dt><dd>{payment.receipt_number}</dd></div>}
+          {payment.payment_status === 'verified' && !receipt && <div><dt>Receipt</dt><dd>Unavailable. Contact the administrator.</dd></div>}
         </dl>
         <div className="fee-dialog-proof"><h3>Payment screenshot</h3>{proof ? <a href={proof} target="_blank" rel="noreferrer"><img src={proof} alt={`Payment screenshot for ${payment.title}`} loading="lazy"/><span>Open full size <ExternalLink size={14} aria-hidden="true"/></span></a> : <p>No screenshot was uploaded.</p>}</div>
       </div>
