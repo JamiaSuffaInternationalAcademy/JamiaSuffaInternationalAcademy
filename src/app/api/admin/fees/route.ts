@@ -2,9 +2,11 @@ import { requireAdminApi } from '@/lib/admin-auth';
 import { paymentConfigFields, validatePaymentConfig } from '@/lib/payment-config';
 import { jsonError, readBoolean, readInteger, readText, readUuid, safeSearchTerm } from '@/lib/validation';
 import { revalidatePath } from 'next/cache';
+import { getSupabaseAdminClient } from '@/lib/supabase/server';
+import { paymentSchemaError } from '@/lib/payments/schema-readiness';
 
 const noStore = { 'Cache-Control': 'no-store' };
-const statuses = ['pending', 'verified', 'failed', 'refunded', 'cancelled'];
+const statuses = ['pending', 'authorized', 'verified', 'failed', 'refunded', 'cancelled'];
 const feeTypes = ['monthly', 'admission', 'academic', 'other'];
 
 export async function GET(request: Request) {
@@ -61,8 +63,21 @@ export async function PATCH(request: Request) {
     const body = await request.json() as Record<string, unknown>;
     const action = body.action === 'config' ? 'config' : body.action === 'category' ? 'category' : 'payment';
     if (action === 'config') {
-      const allowed = ['account_holder_name', 'account_number', 'ifsc_code', 'bank_branch', 'bank_mmid', 'bank_account_type', 'qr_code_url', 'qr_code_file_id', 'is_published'] as const;
+      const allowed = ['account_holder_name', 'account_number', 'ifsc_code', 'bank_branch', 'bank_mmid', 'bank_account_type', 'qr_code_url', 'qr_code_file_id', 'is_published', 'razorpay_enabled'] as const;
       const values = Object.fromEntries(allowed.filter((key) => key in body).map((key) => [key, body[key] === null ? null : typeof body[key] === 'string' ? readText(body[key], key, 1000, false) : readBoolean(body[key], key)]));
+      if (values.razorpay_enabled === true) {
+        if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET || !process.env.RAZORPAY_WEBHOOK_SECRET) throw new Error('Configure the Razorpay API and webhook secrets first.');
+        const admin = getSupabaseAdminClient();
+        const [{ error: paymentError }, { error: assignmentError }] = await Promise.all([
+          admin.from('fee_payments').select('razorpay_order_claimed_at,fee_assignment_id').limit(0),
+          admin.from('fee_assignments').select('id').limit(0),
+        ]);
+        const schemaError = paymentError || assignmentError;
+        if (schemaError) {
+          console.error('Fee payment schema check failed:', { code: schemaError.code, check: paymentError ? 'fee_payments' : 'fee_assignments' });
+          throw new Error(paymentSchemaError(schemaError, 'fee'));
+        }
+      }
       const { data: current, error: currentError } = await context.supabase.from('fee_payment_config').select(`id,${paymentConfigFields},qr_code_file_id`).order('is_published', { ascending: false }).order('updated_at', { ascending: false }).limit(1).maybeSingle();
       if (currentError) throw new Error('Fee payment settings could not be loaded for verification.');
       validatePaymentConfig(values, current);
@@ -85,8 +100,9 @@ export async function PATCH(request: Request) {
     const id = readUuid(body.id, 'Fee payment id');
     const status = readText(body.payment_status, 'Payment status', 20);
     if (status !== 'verified' && status !== 'failed') throw new Error('Invalid payment status.');
-    const { data: current } = await context.supabase.from('fee_payments').select('payment_status,transaction_id').eq('id', id).maybeSingle();
+    const { data: current } = await context.supabase.from('fee_payments').select('payment_status,transaction_id,payment_method').eq('id', id).maybeSingle();
     if (!current) throw new Error('Fee payment was not found.');
+    if (current.payment_method === 'razorpay') throw new Error('Online payments are confirmed by Razorpay, not manual review.');
     if (status === 'verified' && !current.transaction_id) throw new Error('A transaction reference is required before approval.');
     const { data, error } = await context.supabase.from('fee_payments').update({ payment_status: status, verified_by: status === 'verified' ? context.user.id : null, verified_at: status === 'verified' ? new Date().toISOString() : null }).eq('id', id).eq('payment_status', 'pending').select().single();
     if (error) throw new Error('Fee payment could not be updated.');

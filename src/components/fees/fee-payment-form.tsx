@@ -3,17 +3,23 @@
 import { useState } from 'react';
 import { CheckCircle2, LockKeyhole, QrCode } from 'lucide-react';
 import { FeeCategory } from '@/lib/fees';
+import { openCheckout } from '@/lib/payments/checkout';
 
-type PaymentSession = { feePaymentId: string; checkoutRequestId: string; amount: number; qrCodeUrl: string };
+type PaymentSession = { feePaymentId: string; checkoutRequestId: string; amount: number; qrCodeUrl: string; online?: { key: string; orderId: string; amount: number } };
+type Confirmation = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
+type PendingConfirmation = { id: string; checkoutRequestId: string; confirmation: Confirmation };
 
-export default function FeePaymentForm({ categories }: { categories: FeeCategory[] }) {
+export default function FeePaymentForm({ categories, onlineEnabled }: { categories: FeeCategory[]; onlineEnabled: boolean }) {
   const [category, setCategory] = useState(categories[0]?.slug ?? 'monthly-fees');
   const [form, setForm] = useState({ student_name: '', admission_number: '', student_class: '', guardian_name: '', guardian_email: '', guardian_mobile: '', amount: '', note: '' });
-  const [method, setMethod] = useState<'upi' | 'bank_transfer'>('bank_transfer');
+  const [method, setMethod] = useState<'upi' | 'bank_transfer' | 'razorpay'>('bank_transfer');
   const [transactionId, setTransactionId] = useState('');
+  const [assignmentCode, setAssignmentCode] = useState('');
+  const [confirmation, setConfirmation] = useState<PendingConfirmation | null>(null);
+  const [receipt, setReceipt] = useState<string | null>(null);
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [session, setSession] = useState<PaymentSession | null>(null);
-  const [state, setState] = useState<'idle' | 'saving' | 'submitted' | 'error'>('idle');
+  const [state, setState] = useState<'idle' | 'saving' | 'submitted' | 'online-success' | 'confirming' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const [checkoutRequestId, setCheckoutRequestId] = useState(() => crypto.randomUUID());
   const selectedCategory = categories.find((item) => item.slug === category) ?? categories[0];
@@ -26,15 +32,38 @@ export default function FeePaymentForm({ categories }: { categories: FeeCategory
     setState('saving');
     setMessage('');
     try {
-      const response = await fetch('/api/fee-payments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, category, amount, checkout_request_id: checkoutRequestId, method }) });
+      const response = await fetch('/api/fee-payments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, category, amount, checkout_request_id: checkoutRequestId, method, fee_assignment_id: assignmentCode }) });
       const result = await response.json() as { error?: string } & Partial<PaymentSession>;
       if (!response.ok || !result.feePaymentId || !result.checkoutRequestId || (method === 'upi' && !result.qrCodeUrl) || result.amount === undefined) throw new Error(result.error || 'Fee payment could not be started.');
-      setSession({ feePaymentId: result.feePaymentId, checkoutRequestId: result.checkoutRequestId, amount: result.amount, qrCodeUrl: result.qrCodeUrl ?? '' });
-      setState('idle');
+      if (method === 'razorpay') {
+        if (!result.online) throw new Error('Online payment is unavailable. Please contact the academy.');
+        const completed = await openCheckout({ ...result.online, name: form.guardian_name, email: form.guardian_email, mobile: form.guardian_mobile });
+        const pending = { id: result.feePaymentId, checkoutRequestId: result.checkoutRequestId, confirmation: completed };
+        setConfirmation(pending);
+        try { await verifyPayment(pending); } catch (error) { setState('confirming'); setMessage(error instanceof Error ? error.message : 'Payment confirmation could not be checked.'); }
+      } else {
+        setSession({ feePaymentId: result.feePaymentId, checkoutRequestId: result.checkoutRequestId, amount: result.amount, qrCodeUrl: result.qrCodeUrl ?? '' });
+        setState('idle');
+      }
     } catch (error) {
       setState('error');
       setMessage(error instanceof Error ? error.message : 'Please try again.');
     }
+  }
+
+  async function verifyPayment(pending: PendingConfirmation) {
+    setState('saving');
+    const response = await fetch('/api/razorpay/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'fee', id: pending.id, checkoutRequestId: pending.checkoutRequestId, ...pending.confirmation }) });
+    const result = await response.json() as { error?: string; status?: string; receipt?: string | null };
+    if (!response.ok) throw new Error(result.error || 'Payment confirmation could not be checked.');
+    if (result.status === 'verified') { setReceipt(result.receipt ?? null); setState('online-success'); setMessage('Your fee payment was received.'); }
+    else { setState('confirming'); setMessage(result.status === 'refunded' ? 'This payment was refunded. Please contact the academy.' : result.status === 'failed' ? 'This payment failed. Please contact the academy before making another attempt.' : 'Your payment is awaiting confirmation. Check its status before paying again.'); }
+  }
+
+  async function retryConfirmation() {
+    if (!confirmation) return;
+    try { await verifyPayment(confirmation); }
+    catch (error) { setState('confirming'); setMessage(error instanceof Error ? error.message : 'Payment confirmation could not be checked.'); }
   }
 
   async function uploadProof() {
@@ -76,5 +105,5 @@ export default function FeePaymentForm({ categories }: { categories: FeeCategory
     setCheckoutRequestId(crypto.randomUUID());
   }
 
-  return <div className="fee-form-card"><div className="fee-form-head"><span className="kicker">Secure fee desk</span><h2>Keep their learning <em>moving.</em></h2><p>Submit the student and parent details first. Choose bank transfer or QR code payment.</p></div>{state === 'submitted' ? <div className="fee-success"><CheckCircle2 size={26}/><h3>{message}</h3><p>The academy team will match your UTR with the payment statement before issuing a receipt.</p></div> : session ? <div className="qr-payment-step"><div className="qr-payment-heading"><QrCode size={22}/><div><strong>Transfer ₹{session.amount.toLocaleString('en-IN')}</strong><span>Complete the transfer, then submit the UTR below.</span></div></div>{method === 'upi' && <img className="fee-payment-qr" src={session.qrCodeUrl} alt="Fee payment QR code" width={240} height={240}/>}<form className="fee-form qr-payment-form" onSubmit={submitPayment}><label>Transaction reference / UTR<input required value={transactionId} onChange={(event) => setTransactionId(event.target.value)} placeholder="Enter the reference from your payment app" /></label><label>Payment proof <span className="field-optional">(optional)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProofFile(event.target.files?.[0] ?? null)} /></label><button className="button button-dark" type="submit" disabled={state === 'saving'}>{state === 'saving' ? 'Submitting…' : 'Submit payment for verification'}</button>{state === 'error' && <p className="donate-error" role="alert">{message}</p>}</form><button type="button" className="payment-change-button" onClick={changeDetails}>Change payment details</button></div> : <form className="fee-form" onSubmit={startPayment}><div className="fee-section-label">Student details</div><div className="fee-form-grid"><label>Student name<input required value={form.student_name} onChange={(event) => update('student_name', event.target.value)} /></label><label>Admission number<input required value={form.admission_number} onChange={(event) => update('admission_number', event.target.value)} /></label><label>Class / grade<input required value={form.student_class} onChange={(event) => update('student_class', event.target.value)} placeholder="e.g. Class 6" /></label><label>Fee type<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label></div><div className="fee-section-label">Parent or guardian</div><div className="fee-form-grid"><label>Name<input required value={form.guardian_name} onChange={(event) => update('guardian_name', event.target.value)} /></label><label>Email<input type="email" required value={form.guardian_email} onChange={(event) => update('guardian_email', event.target.value)} /></label><label>Mobile number<input required value={form.guardian_mobile} onChange={(event) => update('guardian_mobile', event.target.value)} /></label><label>Amount (INR)<input required inputMode="numeric" value={selectedCategory?.amount_paise && !selectedCategory.is_amount_editable ? String(amount) : form.amount} disabled={Boolean(selectedCategory?.amount_paise && !selectedCategory.is_amount_editable)} onChange={(event) => update('amount', event.target.value.replace(/\D/g, ''))} placeholder="Amount assigned by the academy" /></label></div><label>Payment method<select value={method} onChange={(event) => setMethod(event.target.value as 'upi' | 'bank_transfer')}><option value="bank_transfer">Bank transfer</option><option value="upi">QR code payment</option></select></label><button className="button button-dark" type="submit" disabled={state === 'saving'}>{state === 'saving' ? 'Preparing payment…' : `Continue to payment · ₹${amount.toLocaleString('en-IN')}`}</button>{state === 'error' && <p className="donate-error" role="alert">{message}</p>}<small className="donate-secure"><LockKeyhole size={13}/> Your payment is verified against the academy statement before approval.</small></form>}</div>;
+  return <div className="fee-form-card"><div className="fee-form-head"><span className="kicker">Secure fee desk</span><h2>Keep their learning <em>moving.</em></h2><p>Submit the student and parent details first. Choose an available payment method.</p></div>{state === 'online-success' ? <div className="fee-success"><CheckCircle2 size={26}/><h3>{message}</h3>{receipt && <a className="button button-dark" href={receipt}>Download receipt</a>}</div> : state === 'confirming' || (state === 'saving' && confirmation) ? <div className="fee-success"><h3>Checking your payment</h3><p role="status">{message}</p><button className="button button-dark" type="button" disabled={state === 'saving'} onClick={() => void retryConfirmation()}>{state === 'saving' ? 'Checking...' : 'Check payment status'}</button></div> : state === 'submitted' ? <div className="fee-success"><CheckCircle2 size={26}/><h3>{message}</h3><p>The academy team will match your UTR with the payment statement before issuing a receipt.</p></div> : session ? <div className="qr-payment-step"><div className="qr-payment-heading"><QrCode size={22}/><div><strong>Transfer ₹{session.amount.toLocaleString('en-IN')}</strong><span>Complete the transfer, then submit the UTR below.</span></div></div>{method === 'upi' && <img className="fee-payment-qr" src={session.qrCodeUrl} alt="Fee payment QR code" width={240} height={240}/>}<form className="fee-form qr-payment-form" onSubmit={submitPayment}><label>Transaction reference / UTR<input required value={transactionId} onChange={(event) => setTransactionId(event.target.value)} placeholder="Enter the reference from your payment app" /></label><label>Payment proof <span className="field-optional">(optional)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProofFile(event.target.files?.[0] ?? null)} /></label><button className="button button-dark" type="submit" disabled={state === 'saving'}>{state === 'saving' ? 'Submitting…' : 'Submit payment for verification'}</button>{state === 'error' && <p className="donate-error" role="alert">{message}</p>}</form><button type="button" className="payment-change-button" onClick={changeDetails}>Change payment details</button></div> : <form className="fee-form" onSubmit={startPayment}><div className="fee-section-label">Student details</div><div className="fee-form-grid"><label>Student name<input required value={form.student_name} onChange={(event) => update('student_name', event.target.value)} /></label><label>Admission number<input required value={form.admission_number} onChange={(event) => update('admission_number', event.target.value)} /></label><label>Class / grade<input required value={form.student_class} onChange={(event) => update('student_class', event.target.value)} placeholder="e.g. Class 6" /></label><label>Fee type<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label></div><div className="fee-section-label">Parent or guardian</div><div className="fee-form-grid"><label>Name<input required value={form.guardian_name} onChange={(event) => update('guardian_name', event.target.value)} /></label><label>Email<input type="email" required value={form.guardian_email} onChange={(event) => update('guardian_email', event.target.value)} /></label><label>Mobile number<input required value={form.guardian_mobile} onChange={(event) => update('guardian_mobile', event.target.value)} /></label><label>Amount (INR)<input required inputMode="numeric" value={method === 'razorpay' ? '' : selectedCategory?.amount_paise && !selectedCategory.is_amount_editable ? String(amount) : form.amount} disabled={method === 'razorpay' || Boolean(selectedCategory?.amount_paise && !selectedCategory.is_amount_editable)} onChange={(event) => update('amount', event.target.value.replace(/\D/g, ''))} placeholder={method === 'razorpay' ? 'Confirmed from your assignment' : 'Amount assigned by the academy'} /></label></div><label>Payment method<select value={method} onChange={(event) => setMethod(event.target.value as 'upi' | 'bank_transfer' | 'razorpay')}><option value="bank_transfer">Bank transfer</option><option value="upi">QR code payment</option>{onlineEnabled && <option value="razorpay">Online Payment (UPI, Cards &amp; Net Banking)</option>}</select></label>{method === 'razorpay' && <label>Fee assignment code<input required value={assignmentCode} onChange={(event) => setAssignmentCode(event.target.value)} placeholder="Code provided by the academy" /></label>}<button className="button button-dark" type="submit" disabled={state === 'saving'}>{state === 'saving' ? 'Preparing payment…' : method === 'razorpay' ? 'Continue to online payment' : `Continue to payment · ₹${amount.toLocaleString('en-IN')}`}</button>{state === 'error' && <p className="donate-error" role="alert">{message}</p>}<small className="donate-secure"><LockKeyhole size={13}/> {method === 'razorpay' ? 'Your assigned amount will be shown in Checkout.' : 'Your payment is verified against the academy statement before approval.'}</small></form>}</div>;
 }

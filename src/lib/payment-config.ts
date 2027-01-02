@@ -7,13 +7,14 @@ export type PaymentConfig = {
   bank_account_type: string | null;
   qr_code_url: string | null;
   is_published: boolean;
+  razorpay_enabled: boolean;
 };
 
-export const paymentConfigFields = 'account_holder_name,account_number,ifsc_code,bank_branch,bank_mmid,bank_account_type,qr_code_url,is_published';
+export const paymentConfigFields = 'account_holder_name,account_number,ifsc_code,bank_branch,bank_mmid,bank_account_type,qr_code_url,is_published,razorpay_enabled';
 
 export const emptyPaymentConfig: PaymentConfig = {
   account_holder_name: null, account_number: null, ifsc_code: null, bank_branch: null,
-  bank_mmid: null, bank_account_type: null, qr_code_url: null, is_published: false,
+  bank_mmid: null, bank_account_type: null, qr_code_url: null, is_published: false, razorpay_enabled: false,
 };
 
 export function hasBankDetails(config: PaymentConfig | null): boolean {

@@ -5,7 +5,7 @@ export async function GET(request: Request) {
   const context = await requireAdminApi(); if (!context) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   const url = new URL(request.url); const page = Math.max(1, Number(url.searchParams.get('page') ?? 1)); const pageSize = 20; const search = safeSearchTerm(url.searchParams.get('search') ?? ''); const status = url.searchParams.get('status');
   let query = context.supabase.from('donations').select('*, donation_categories(name)', { count: 'exact' });
-  if (status && ['pending','verified','failed','refunded','cancelled'].includes(status)) query = query.eq('payment_status', status);
+  if (status && ['pending','authorized','verified','failed','refunded','cancelled'].includes(status)) query = query.eq('payment_status', status);
   if (search) query = query.or(`donor_name.ilike.%${search}%,donor_email.ilike.%${search}%,transaction_id.ilike.%${search}%`);
   const { data, error, count } = await query.order('created_at', { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1);
   if (error) return Response.json({ error: 'Donations could not be loaded.' }, { status: 500 });
@@ -22,8 +22,9 @@ export async function PATCH(request: Request) {
     const id = readUuid(body.id, 'Donation id');
     const status = readText(body.payment_status, 'Payment status', 20);
     if (status !== 'verified' && status !== 'failed') throw new Error('Invalid payment status.');
-    const { data: current } = await context.supabase.from('donations').select('payment_status,transaction_id').eq('id', id).maybeSingle();
+    const { data: current } = await context.supabase.from('donations').select('payment_status,transaction_id,payment_method').eq('id', id).maybeSingle();
     if (!current) throw new Error('Donation was not found.');
+    if (current.payment_method === 'razorpay') throw new Error('Online payments are confirmed by Razorpay, not manual review.');
     if (status === 'verified' && !current.transaction_id) throw new Error('A transaction reference is required before approval.');
     const { data, error } = await context.supabase.from('donations').update({ payment_status: status, verified_by: status === 'verified' ? context.user.id : null, verified_at: status === 'verified' ? new Date().toISOString() : null }).eq('id', id).eq('payment_status', 'pending').select().single();
     if (error) throw new Error('Donation could not be updated.');
