@@ -27,6 +27,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { siteConfig } from '@/lib/site-config';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 import type { CmsItem, CmsPage } from '@/lib/cms';
 import {
@@ -791,7 +792,7 @@ function AdmissionsPage({ content, groups }: { content: Content; groups: ItemGro
 function ContactPage({ content, settings }: { content: Content; settings: SiteSettings }) {
   const t = (key: string, fallback = '') => contentText(content, key, fallback);
   const contact = settings.contact;
-  const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(contact.address)}&output=embed`;
+  const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(siteConfig.mapsQuery)}&output=embed`;
 
   return (
     <>

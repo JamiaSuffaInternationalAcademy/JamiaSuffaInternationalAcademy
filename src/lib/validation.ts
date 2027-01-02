@@ -1,4 +1,5 @@
 import { ALL_STATUSES } from '@/lib/site-content';
+import { MOBILE_HINT, MOBILE_PATTERN, NAME_HINT, NAME_PATTERN, REFERENCE_HINT, REFERENCE_PATTERN } from '@/lib/payment-fields';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -18,6 +19,28 @@ export function readEmail(value: unknown) {
   const email = readText(value, 'Email address', 254);
   if (!email || !EMAIL_PATTERN.test(email)) throw new Error('Enter a valid email address.');
   return email.toLowerCase();
+}
+
+export function readOptionalEmail(value: unknown) {
+  return readText(value, 'Email address', 254, false) ? readEmail(value) : null;
+}
+
+function readPattern(value: unknown, field: string, maxLength: number, pattern: string, hint: string) {
+  const text = readText(value, field, maxLength);
+  if (!text || !new RegExp(`^(?:${pattern})$`).test(text)) throw new Error(`${field}: ${hint}`);
+  return text;
+}
+
+export function readMobile(value: unknown) {
+  return readPattern(value, 'Mobile number', 20, MOBILE_PATTERN, MOBILE_HINT);
+}
+
+export function readPersonName(value: unknown, field: string) {
+  return readPattern(value, field, 120, NAME_PATTERN, NAME_HINT);
+}
+
+export function readPaymentReference(value: unknown) {
+  return readPattern(value, 'Transaction reference / UTR', 120, REFERENCE_PATTERN, REFERENCE_HINT);
 }
 
 export function readStatus(value: unknown) {

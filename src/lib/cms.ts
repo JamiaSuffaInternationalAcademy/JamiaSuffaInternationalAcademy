@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
+import { publicNoticeFields, startedFilter, type ListedNotice } from '@/lib/notices';
 import { getPublicSupabaseClient } from '@/lib/supabase/server';
 import { DEFAULT_SETTINGS, mergeSettings, type SiteSettings } from '@/lib/site-content';
 
@@ -46,6 +47,19 @@ export async function getPublishedPage(slug: string): Promise<CmsPage | null> {
     };
   } catch (error) {
     console.error('Unable to load published page:', error);
+    return null;
+  }
+}
+
+/** Notices listed on the Notices page, newest first. Null means they could not be loaded. */
+export async function getPublishedNotices(): Promise<ListedNotice[] | null> {
+  try {
+    const supabase = await getPublicSupabaseClient();
+    const { data, error } = await supabase.from('site_notices').select(`${publicNoticeFields},starts_at,created_at`).eq('is_published', true).or(startedFilter(new Date().toISOString())).order('created_at', { ascending: false }).limit(200);
+    if (error) throw new Error(`${error.code}: ${error.message}`);
+    return data as unknown as ListedNotice[];
+  } catch (error) {
+    console.error('Unable to load the notices page:', error instanceof Error ? error.message : error);
     return null;
   }
 }

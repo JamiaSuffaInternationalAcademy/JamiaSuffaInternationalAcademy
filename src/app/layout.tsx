@@ -1,6 +1,8 @@
 import "./globals.css";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import NoticePopup from "@/components/notices/notice-popup";
 import { getSiteSettings } from "@/lib/cms";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -90,6 +92,7 @@ export default async function RootLayout({
           }}
         />
         {children}
+        <Suspense fallback={null}><NoticePopup /></Suspense>
       </body>
     </html>
   );

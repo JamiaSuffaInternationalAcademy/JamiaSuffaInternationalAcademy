@@ -11,9 +11,13 @@ type ImageUploadFieldProps = {
   onUploaded?: (asset: { url: string; fileId: string }) => void;
   helper?: string;
   accept?: string;
+  /** Small version with only the picture and buttons, without the address field. */
+  compact?: boolean;
+  /** Shown in the small version while nothing is chosen. */
+  fallback?: string;
 };
 
-export default function ImageUploadField({ label, value, onChange, onUploaded, helper, accept = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm' }: ImageUploadFieldProps) {
+export default function ImageUploadField({ label, value, onChange, onUploaded, helper, compact = false, fallback, accept = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm' }: ImageUploadFieldProps) {
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -47,7 +51,7 @@ export default function ImageUploadField({ label, value, onChange, onUploaded, h
   }
 
   return (
-    <div className="admin-field admin-upload-field">
+    <div className={`admin-field admin-upload-field${compact ? ' is-compact' : ''}`}>
       <span className="admin-field-label">{label}</span>
       <div className="admin-upload-control">
         <div className="admin-upload-preview">
@@ -58,24 +62,27 @@ export default function ImageUploadField({ label, value, onChange, onUploaded, h
               // eslint-disable-next-line @next/next/no-img-element
               <img src={value} alt="" />
             )
+          ) : fallback ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={fallback} alt="" />
           ) : (
             <ImageIcon size={20} />
           )}
         </div>
         <div className="admin-upload-inputs">
-          <input
+          {!compact && <input
             type="text"
             value={value}
             onChange={(event) => onChange(event.target.value)}
             placeholder="/image.webp or https://ik.imagekit.io/..."
-          />
+          />}
           <div className="admin-upload-actions">
             <button type="button" className="admin-btn admin-btn-outline admin-btn-sm" onClick={() => inputRef.current?.click()} disabled={uploading}>
-              <UploadCloud size={15} />{uploading ? 'Uploading…' : 'Upload media'}
+              <UploadCloud size={15} />{uploading ? 'Uploading…' : !compact ? 'Upload media' : value ? 'Change' : 'Upload'}
             </button>
             {value && (
               <button type="button" className="admin-btn admin-btn-ghost admin-btn-sm" onClick={() => onChange('')}>
-                <X size={15} />Clear
+                <X size={15} />{compact ? 'Remove' : 'Clear'}
               </button>
             )}
           </div>
