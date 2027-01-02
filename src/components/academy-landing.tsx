@@ -303,7 +303,7 @@ export default function AcademyLanding({
 
   return (
     <MotionConfig reducedMotion="user"><div className="academy-page" ref={pageRef}>
-      <SiteHeader settings={settings} showFeeButton={false} />
+      <SiteHeader settings={settings} />
 
       <main id="top">
         <section className="hero-section">
