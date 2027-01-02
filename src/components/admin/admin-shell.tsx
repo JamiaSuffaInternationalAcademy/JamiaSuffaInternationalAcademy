@@ -61,6 +61,7 @@ const pageIcons: Record<PageSlug, typeof Home> = {
   boarding: BedDouble,
   'campus-facilities': Landmark,
   contact: MessageSquareText,
+  donate: HeartHandshake,
 };
 
 function timeAgo(value: string) {

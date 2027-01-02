@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createOrder } from '@/lib/payments/razorpay';
 import { assignedFeeAmount } from '@/lib/payments/fee-assignment';
+import { isValidAmount } from '@/lib/payment-fields';
 import { hasBankDetails, paymentConfigFields, type PaymentConfig } from '@/lib/payment-config';
 import { getPublicSupabaseClient, getSupabaseAdminClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/rate-limit';
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
     const guardianMobile = readMobile(body.guardian_mobile);
     const category = readText(body.category, 'Fee category', 60);
     if (!studentName || !admissionNumber || !studentClass || !guardianName || !category) throw new Error('Student, guardian and fee category details are required.');
-    let checkoutRequestId = body.checkout_request_id ? readUuid(body.checkout_request_id, 'Checkout request') : randomUUID();
+    const checkoutRequestId = body.checkout_request_id ? readUuid(body.checkout_request_id, 'Checkout request') : randomUUID();
     const publicSupabase = await getPublicSupabaseClient();
     const [{ data: config }, { data: categoryRow }] = await Promise.all([
       publicSupabase.from('fee_payment_config').select(paymentConfigFields).eq('is_published', true).maybeSingle(),
@@ -42,8 +43,7 @@ export async function POST(request: Request) {
     if (!categoryRow) throw new Error('This fee category is not currently available.');
     const adminSupabase = getSupabaseAdminClient();
     let assignmentId: string | null = null;
-    let assignedAmount = 0;
-    if (method === 'razorpay') {
+    if (body.fee_assignment_id) {
       if (!guardianEmail) throw new Error('Enter the guardian email associated with the fee assignment.');
       assignmentId = readUuid(body.fee_assignment_id, 'Fee assignment code');
       const { data: assignment, error: assignmentError } = await adminSupabase.from('fee_assignments').select('admission_number,guardian_email,fee_category_slug,amount_paise').eq('id', assignmentId).maybeSingle();
@@ -53,14 +53,10 @@ export async function POST(request: Request) {
       }
       const amount = assignedFeeAmount(assignment, admissionNumber, guardianEmail, category);
       if (amount === null) throw new Error('Fee assignment not found. Check the assignment code, admission number, email and fee type with the academy.');
-      assignedAmount = amount;
-      const { data: prior, error: priorError } = await adminSupabase.from('fee_payments').select('checkout_request_id').eq('fee_assignment_id', assignmentId).maybeSingle();
-      if (priorError) throw new Error('The fee assignment could not be checked. Please contact the academy.');
-      if (prior) checkoutRequestId = prior.checkout_request_id;
     }
-    const requestedAmount = Number(body.amount);
-    const amountPaise = method === 'razorpay' ? assignedAmount : categoryRow.amount_paise && !categoryRow.is_amount_editable ? categoryRow.amount_paise : Number.isSafeInteger(requestedAmount) && requestedAmount >= 100 ? requestedAmount * 100 : 0;
-    if (!amountPaise || amountPaise > 1_000_000_000) throw new Error('Enter a valid fee amount between Rs 100 and Rs 1,00,00,000.');
+    const requestedAmount = body.amount;
+    if (typeof requestedAmount !== 'number' || !isValidAmount(requestedAmount)) throw new Error('Enter a valid whole rupee fee amount between Rs 100 and Rs 1,00,00,000.');
+    const amountPaise = requestedAmount * 100;
     const { data: existing, error: lookupError } = await adminSupabase.from('fee_payments').select('id, payment_status, amount_paise, payment_method, fee_category_slug, guardian_email, admission_number').eq('checkout_request_id', checkoutRequestId).maybeSingle();
     if (lookupError) {
       logDatabaseError('look up fee payment', lookupError);
@@ -84,8 +80,7 @@ export async function POST(request: Request) {
       amount_paise: amountPaise,
       payment_method: method,
       payment_status: 'pending',
-      note: readText(body.note, 'Note', 300, false),
-      ...(assignmentId ? { fee_assignment_id: assignmentId } : {}),
+      note: [assignmentId ? `Assignment reference: ${assignmentId}` : null, readText(body.note, 'Note', 300, false)].filter(Boolean).join('\n') || null,
     }).select('id').single();
     if (error?.code === '23505') throw new Error('This fee assignment is already being processed. Please retry or contact the academy.');
     if (error || !payment) {

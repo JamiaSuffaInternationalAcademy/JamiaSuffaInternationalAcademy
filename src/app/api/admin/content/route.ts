@@ -136,6 +136,7 @@ export async function PATCH(request: Request) {
       applied.push(id as string);
     }
     revalidatePath('/');
+    revalidatePath('/donate');
     return Response.json({ ok: true, applied });
   } catch (error) {
     return jsonError(error);

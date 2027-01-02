@@ -91,6 +91,11 @@ h1 { max-width: 700px; margin: 16px 0 21px; font-size: clamp(40px, 4.35vw, 66px)
 h1 em, h2 em { color: var(--gold); font-style: normal; font-weight: 700; }
 .hero-copy > p { max-width: 500px; color: var(--muted); font-size: 17px; line-height: 1.6; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 27px; }
+.hero-payment-actions { margin-top: 12px; }
+@media (max-width: 720px) {
+  .hero-actions .button { flex: 1 1 auto; }
+  .hero-payment-actions .button { min-width: 0; }
+}
 .arch-frame { position: relative; overflow: hidden; border: 5px solid var(--white); box-shadow: 0 18px 55px rgba(16,38,80,.16); background: var(--paper); }
 .arch-frame::before { content: ''; position: absolute; z-index: 2; inset: 0; border: 2px solid var(--gold-light); border-radius: 50% 50% 0 0 / 22% 22% 0 0; pointer-events: none; }
 .hero-visual { min-height: 430px; margin-top: 54px; border-radius: 48% 48% 22px 22px / 22% 22% 22px 22px; }
@@ -1061,6 +1066,19 @@ a.admin-stat-card:hover { transform: translateY(-2px); border-color: var(--gold-
 .text-link { margin-top: 10px; color: #a36f1b; font-size: 13px; font-weight: 800; }
 .donate-give { background: #fff; }
 .donate-give-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 20px; align-items: start; }
+.donate-terms { padding: 0 0 32px; }
+.donate-terms-inner { max-width: 760px; color: var(--navy); }
+.donate-terms h2, .donate-support h2 { color: var(--navy); }
+.donate-terms ol { margin: 20px 0 0; padding-left: 22px; }
+.donate-terms li { padding-left: 6px; margin-bottom: 16px; }
+.donate-terms li::marker { color: var(--gold); font-weight: 700; }
+.donate-terms p, .donate-support p { color: var(--muted); line-height: 1.7; }
+.donate-terms li p { margin: 4px 0 0; white-space: pre-line; }
+.donate-support { padding-top: 24px; }
+.donate-support-list { display: flex; flex-wrap: wrap; gap: 20px 48px; margin-top: 25px; }
+.donate-support-link { display: flex; align-items: flex-start; gap: 12px; color: var(--navy); overflow-wrap: anywhere; }
+.donate-support-link > svg { flex: none; color: var(--gold); }
+.donate-support-link > span { display: grid; gap: 4px; }
 .donate-form-card, .donate-offline { padding: 30px; border: 1px solid #ebe4d7; border-radius: 19px; background: #fff; box-shadow: 0 12px 30px rgba(16,38,80,.055); }
 .donate-form-head h2, .donate-offline h2 { margin: 7px 0; color: var(--navy); font-size: 30px; }
 .donate-form-head p, .donate-offline > p { color: var(--muted); line-height: 1.6; }

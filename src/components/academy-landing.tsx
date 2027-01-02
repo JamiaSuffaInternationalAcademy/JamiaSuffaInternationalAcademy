@@ -242,6 +242,7 @@ export default function AcademyLanding({
   const heroPrimaryHref = contentText(content, 'hero_cta_primary_href', '/admissions#enquiry');
   const heroSecondaryLabel = contentText(content, 'hero_cta_secondary_label', 'Admissions Open');
   const heroSecondaryHref = contentText(content, 'hero_cta_secondary_href', '#admissions');
+  const heroDonateLabel = contentText(content, 'hero_donate_label', 'Donate Now');
 
   useEffect(() => {
     const page = pageRef.current;
@@ -302,7 +303,7 @@ export default function AcademyLanding({
 
   return (
     <MotionConfig reducedMotion="user"><div className="academy-page" ref={pageRef}>
-      <SiteHeader settings={settings} />
+      <SiteHeader settings={settings} showFeeButton={false} />
 
       <main id="top">
         <section className="hero-section">
@@ -316,6 +317,9 @@ export default function AcademyLanding({
               <motion.div variants={reveal} className="hero-actions">
                 <a className="button button-gold" href={heroPrimaryHref}>{heroPrimaryLabel}</a>
                 <a className="button button-outline" href={heroSecondaryHref}>{heroSecondaryLabel}</a>
+              </motion.div>
+              <motion.div variants={reveal} className="hero-actions hero-payment-actions">
+                <a className="button button-dark" href="/donate">{heroDonateLabel}</a>
               </motion.div>
             </motion.div>
             <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease }} className="hero-visual arch-frame hero-parallax">

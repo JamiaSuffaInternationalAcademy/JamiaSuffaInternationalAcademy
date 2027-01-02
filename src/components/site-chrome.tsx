@@ -21,7 +21,7 @@ function brandTail(settings: SiteSettings) {
 
 const menuIcons: Record<string, LucideIcon> = { '/about-us': Info, '/academics': BookOpen, '/programs': GraduationCap, '/gallery': Images, '/admissions': ClipboardList, '/contact': Mail, '/campus-facilities': Building2, '/boarding': BedDouble, '/notices': Megaphone };
 
-export function SiteHeader({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
+export function SiteHeader({ settings = DEFAULT_SETTINGS, showFeeButton = true }: SiteChromeProps & { showFeeButton?: boolean }) {
   const menuRef = useRef<HTMLDialogElement>(null);
   // The page the menu was opened on, or null while it is closed.
   const [menuPath, setMenuPath] = useState<string | null>(null);
@@ -72,7 +72,7 @@ export function SiteHeader({ settings = DEFAULT_SETTINGS }: SiteChromeProps) {
             </div>}
           </div>}
         </nav>
-        <div className="nav-actions"><Link className="button button-outline nav-fee-cta" href="/fee-payment">Pay Fees</Link><Link className="button button-dark nav-cta" href="/donate">Donate Now</Link></div>
+        <div className="nav-actions">{showFeeButton && <Link className="button button-outline nav-fee-cta" href="/fee-payment">Pay Fees</Link>}<Link className="button button-dark nav-cta" href="/donate">Donate Now</Link></div>
         <button type="button" className="icon-button menu-toggle" onClick={openMenu} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menuPath !== null}>
           <Menu size={22} />
         </button>

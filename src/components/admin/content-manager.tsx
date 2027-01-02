@@ -101,9 +101,27 @@ const PAGE_DESCRIPTIONS: Record<PageSlug, string> = {
   boarding: 'Residential boarding, boarding/non-boarding options and students’ daily life.',
   'campus-facilities': 'Hostel, classrooms, dining, library, prayer, study and daily-life facilities.',
   contact: 'Contact page hero and form copy, plus contact details in Website Settings.',
+  donate: 'Manage donation terms and support contacts. Verify legal and registration details before making terms visible.',
 };
 
 const SECTION_CONFIGS: Record<string, SectionConfig> = {
+  donation_terms: {
+    description: 'Add and order terms after confirming the trust’s registration, current law and receipt process. Keep unverified items hidden.',
+    titleLabel: 'Term heading',
+    bodyLabel: 'Term details',
+    meta: [],
+  },
+  donation_support: {
+    description: 'Manage the donation support contacts. Academy email and phone use the current Website Settings.',
+    titleLabel: 'Contact label',
+    bodyLabel: 'Email address or phone number (for a custom contact)',
+    meta: [{ key: 'contact_type', label: 'Contact type', type: 'select', options: [
+      { value: 'site_email', label: 'Academy email from Website Settings' },
+      { value: 'site_phone', label: 'Academy phone from Website Settings' },
+      { value: 'email', label: 'Custom email' },
+      { value: 'phone', label: 'Custom phone' },
+    ] }],
+  },
   hero_banners: {
     description: 'The first banner shown at the top of the homepage. Keep one primary banner for a focused experience.',
     titleLabel: 'Headline',
@@ -299,6 +317,7 @@ const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   hero_cta_primary_href: 'Hero primary button link',
   hero_cta_secondary_label: 'Hero secondary button label',
   hero_cta_secondary_href: 'Hero secondary button link',
+  hero_donate_label: 'Hero donation button label',
   admissions_cta_label: 'Admissions button label',
   admissions_cta_href: 'Admissions button link',
   admissions_open: 'Admissions are currently open',
@@ -338,6 +357,7 @@ function defaultMeta(section: string) {
   for (const field of config.meta) {
     if (field.key === 'icon') meta.icon = 'book-open';
     else if (field.key === 'media_type') meta.media_type = 'image';
+    else if (field.type === 'select') meta[field.key] = field.options?.[0]?.value ?? '';
     else meta[field.key] = '';
   }
   return meta;
@@ -355,7 +375,7 @@ type Draft = {
 
 function makeDraft(section: string, item?: ContentItem): Draft {
   if (!item) {
-    return { title: '', body: '', media_url: '', media_file_id: '', is_visible: true, sort_order: 0, metadata: defaultMeta(section) };
+    return { title: '', body: '', media_url: '', media_file_id: '', is_visible: section !== 'donation_terms', sort_order: 0, metadata: defaultMeta(section) };
   }
   const config = SECTION_CONFIGS[section] ?? FALLBACK_SECTION_CONFIG;
   const metadata = defaultMeta(section);

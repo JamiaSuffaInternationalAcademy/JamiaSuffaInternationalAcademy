@@ -1,6 +1,6 @@
 import { siteConfig } from '@/lib/site-config';
 
-export const PAGE_SLUGS = ['home', 'about-us', 'academics', 'programs', 'gallery', 'admissions', 'boarding', 'campus-facilities', 'contact'] as const;
+export const PAGE_SLUGS = ['home', 'about-us', 'academics', 'programs', 'gallery', 'admissions', 'boarding', 'campus-facilities', 'contact', 'donate'] as const;
 export type PageSlug = (typeof PAGE_SLUGS)[number];
 
 export const PAGE_LABELS: Record<PageSlug, string> = {
@@ -13,6 +13,7 @@ export const PAGE_LABELS: Record<PageSlug, string> = {
   boarding: 'Residential Boarding',
   'campus-facilities': 'Campus & Facilities',
   contact: 'Contact',
+  donate: 'Donation page',
 };
 
 export const SECTION_LABELS: Record<string, string> = {
@@ -39,6 +40,8 @@ export const SECTION_LABELS: Record<string, string> = {
   admission_options: 'Admission options',
   campus_facilities: 'Campus facilities',
   campus_daily_life: 'Campus daily life',
+  donation_terms: 'Donation terms and conditions',
+  donation_support: 'Donation support contacts',
 };
 
 export const PAGE_SECTIONS: Record<PageSlug, string[]> = {
@@ -51,6 +54,7 @@ export const PAGE_SECTIONS: Record<PageSlug, string[]> = {
   boarding: ['boarding_options', 'boarding_facilities', 'boarding_daily_life'],
   'campus-facilities': ['campus_facilities', 'campus_daily_life'],
   contact: [],
+  donate: ['donation_terms', 'donation_support'],
 };
 
 export const ALL_SECTIONS = Object.keys(SECTION_LABELS);
@@ -261,6 +265,7 @@ export const DEFAULT_PAGE_CONTENT: Record<string, Record<string, PageContentValu
     hero_cta_primary_href: '/admissions#enquiry',
     hero_cta_secondary_label: 'Admissions Open',
     hero_cta_secondary_href: '#admissions',
+    hero_donate_label: 'Donate Now',
     about_kicker: 'About the academy',
     about_title: 'An Islamic educational academy',
     about_accent: 'for the whole student.',

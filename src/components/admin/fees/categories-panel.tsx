@@ -21,8 +21,8 @@ function CategoryFields({ category, onChange }: { category: FeeCategory; onChang
   return <div className="fee-type-fields">
     <label className="admin-field"><span className="admin-field-label">Name</span><input maxLength={120} value={category.name} onChange={(event) => onChange({ ...category, name: event.target.value })} placeholder="e.g. Transport fees"/></label>
     <label className="admin-field"><span className="admin-field-label">Group</span><select value={category.fee_type} onChange={(event) => onChange({ ...category, fee_type: event.target.value })}>{feeTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-    <label className="admin-field"><span className="admin-field-label">Amount</span><select value={isFixed(category) ? 'fixed' : 'open'} onChange={(event) => onChange({ ...category, is_amount_editable: event.target.value === 'open' })}><option value="open">Parent enters amount</option><option value="fixed">Fixed amount</option></select></label>
-    {isFixed(category) && <label className="admin-field"><span className="admin-field-label">Fixed amount (₹)</span><input inputMode="numeric" value={category.amount_paise ? String(category.amount_paise / 100) : ''} onChange={(event) => { const digits = event.target.value.replace(/\D/g, '').slice(0, 8); onChange({ ...category, amount_paise: digits ? Number(digits) * 100 : null }); }} placeholder="e.g. 2500"/></label>}
+    <label className="admin-field"><span className="admin-field-label">Amount</span><select value={isFixed(category) ? 'fixed' : 'open'} onChange={(event) => onChange({ ...category, is_amount_editable: event.target.value === 'open' })}><option value="open">Parent enters amount</option><option value="fixed">Suggested amount</option></select></label>
+    {isFixed(category) && <label className="admin-field"><span className="admin-field-label">Suggested amount (₹)</span><input inputMode="numeric" value={category.amount_paise ? String(category.amount_paise / 100) : ''} onChange={(event) => { const digits = event.target.value.replace(/\D/g, '').slice(0, 8); onChange({ ...category, amount_paise: digits ? Number(digits) * 100 : null }); }} placeholder="e.g. 2500"/></label>}
   </div>;
 }
 
@@ -59,7 +59,7 @@ export default function CategoriesPanel({ categories, onSaved }: { categories: F
   }
 
   return <section className="admin-card">
-    <div className="admin-card-head"><div><h2>Fee types</h2><p className="admin-card-sub">These are the choices parents see on the fee payment page.</p></div>{!adding && <button type="button" className="admin-btn admin-btn-outline" onClick={startAdding}><Plus size={16}/>Add fee type</button>}</div>
+    <div className="admin-card-head"><div><h2>Fee types</h2><p className="admin-card-sub">Parents can change suggested amounts on the fee payment page.</p></div>{!adding && <button type="button" className="admin-btn admin-btn-outline" onClick={startAdding}><Plus size={16}/>Add fee type</button>}</div>
     {adding && <form className="fee-type-row is-new" onSubmit={(event) => { event.preventDefault(); void save(adding, true); }}><CategoryFields category={adding} onChange={setAdding}/><div className="fee-type-foot"><span/><div><button type="button" className="admin-btn admin-btn-outline" disabled={busy === 'new'} onClick={() => setAdding(null)}>Cancel</button><button type="submit" className="admin-btn admin-btn-primary" disabled={busy === 'new'}><Plus size={16}/>{busy === 'new' ? 'Adding…' : 'Add fee type'}</button></div></div></form>}
     <div className="fee-type-list">{categories.map((saved) => {
       const category = drafts[saved.slug] ?? saved;
