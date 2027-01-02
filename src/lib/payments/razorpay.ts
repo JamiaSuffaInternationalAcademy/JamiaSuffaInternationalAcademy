@@ -38,14 +38,16 @@ export async function createOrder(table: Table, id: string, checkoutId: string) 
   const { data: payment, error } = await supabase.from(table).select('id,amount_paise,payment_status,payment_method,razorpay_order_id,razorpay_order_claimed_at').eq('id', id).eq('checkout_request_id', checkoutId).maybeSingle();
   if (error || !payment || payment.payment_method !== 'razorpay') throw new Error('Payment attempt was not found.');
   if (!['pending', 'failed'].includes(payment.payment_status)) throw new Error('This payment attempt has already been processed.');
-  if (payment.razorpay_order_id) return { key: credentials().key, orderId: payment.razorpay_order_id, amount: payment.amount_paise };
+  const amount = Number(payment.amount_paise);
+  if (!Number.isSafeInteger(amount) || amount < 100 || amount > 1_000_000_000) throw new Error('The recorded payment amount is invalid. Contact the academy.');
+  if (payment.razorpay_order_id) return { key: credentials().key, orderId: payment.razorpay_order_id, amount };
   const { data: claimed, error: claimError } = await supabase.from(table).update({ razorpay_order_claimed_at: new Date().toISOString() }).eq('id', id).is('razorpay_order_claimed_at', null).is('razorpay_order_id', null).select('id').maybeSingle();
   if (claimError || !claimed) throw new Error('This payment is being prepared or requires reconciliation. Please contact the academy before retrying.');
-  const order = await providerRequest('/orders', { method: 'POST', body: JSON.stringify({ amount: payment.amount_paise, currency: 'INR', receipt: id }) }) as { id?: string; amount?: number; currency?: string };
-  if (!order.id || order.amount !== payment.amount_paise || order.currency !== 'INR') throw new Error('The provider returned an invalid order. Contact the academy before retrying.');
+  const order = await providerRequest('/orders', { method: 'POST', body: JSON.stringify({ amount, currency: 'INR', receipt: id }) }) as { id?: string; amount?: number; currency?: string };
+  if (!order.id || order.amount !== amount || order.currency !== 'INR') throw new Error('The provider returned an invalid order. Contact the academy before retrying.');
   const { data: saved, error: saveError } = await supabase.from(table).update({ razorpay_order_id: order.id }).eq('id', id).is('razorpay_order_id', null).select('id').maybeSingle();
   if (saveError || !saved) throw new Error('The payment order needs reconciliation. Contact the academy before retrying.');
-  return { key: credentials().key, orderId: order.id, amount: payment.amount_paise };
+  return { key: credentials().key, orderId: order.id, amount };
 }
 
 export async function reconcilePayment(paymentId: string, expectedOrderId: string) {

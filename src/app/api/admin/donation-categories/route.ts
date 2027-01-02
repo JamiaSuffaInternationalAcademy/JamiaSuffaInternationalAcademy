@@ -3,7 +3,7 @@ import { jsonError, readBoolean, readInteger, readText } from '@/lib/validation'
 import { revalidatePath } from 'next/cache';
 
 function suggestedAmounts(value: unknown) {
-  if (!Array.isArray(value) || value.some((item) => !Number.isInteger(item) || item < 100 || item > 10_000_000)) throw new Error('Suggested amounts must be whole rupee values between 100 and 1,00,00,000.');
+  if (!Array.isArray(value) || value.some((item) => !Number.isInteger(item) || item < 1 || item > 10_000_000)) throw new Error('Suggested amounts must be whole rupee values between 1 and 1,00,00,000.');
   return value as number[];
 }
 

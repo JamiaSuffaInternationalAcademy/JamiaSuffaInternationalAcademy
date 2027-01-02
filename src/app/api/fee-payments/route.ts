@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     }
     if (existing) {
       if (existing.payment_status !== 'pending' && !(method === 'razorpay' && existing.payment_status === 'failed')) throw new Error('This fee assignment has already been processed or is awaiting confirmation. Please contact the academy.');
-      if (existing.payment_method !== method || existing.fee_category_slug !== category || existing.guardian_email !== guardianEmail || existing.admission_number !== admissionNumber || existing.amount_paise !== amountPaise) throw new Error('The payment details changed. Please start a new attempt.');
+      if (existing.payment_method !== method || existing.fee_category_slug !== category || existing.guardian_email !== guardianEmail || existing.admission_number !== admissionNumber || Number(existing.amount_paise) !== Number(amountPaise)) throw new Error('The payment details changed. Please start a new attempt.');
       const online = method === 'razorpay' ? await createOrder('fee_payments', existing.id, checkoutRequestId) : null;
       return Response.json({ feePaymentId: existing.id, checkoutRequestId, amount: Number(existing.amount_paise) / 100, qrCodeUrl: config.qr_code_url, online }, { headers: noStore });
     }

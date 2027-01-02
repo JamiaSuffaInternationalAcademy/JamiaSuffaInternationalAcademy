@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Save } from 'lucide-react';
 import { sendAdminRequest } from '@/components/admin/payments/shared';
 import { useToast } from '@/components/admin/toast-provider';
-import { isValidAmount } from '@/lib/payment-fields';
+import { isValidDonationAmount } from '@/lib/payment-fields';
 
 export type DonationCategory = { slug: string; name: string; description: string; eligibility: string | null; suggested_amounts: number[]; is_visible: boolean; sort_order: number };
 // Amounts stay as typed text while editing, so commas and part-typed numbers are kept.
@@ -23,7 +23,7 @@ export default function CategoriesPanel({ categories, onSaved }: { categories: D
   async function save(category: DonationCategory, draft: Draft) {
     const amounts = parseAmounts(draft.amounts);
     if (!draft.name.trim()) return toast('Enter a name for this category.', 'error');
-    if (!amounts.length || !amounts.every(isValidAmount)) return toast('Enter suggested amounts of ₹100 or more, separated by commas, such as 1000, 2500, 5000.', 'error');
+    if (!amounts.length || !amounts.every(isValidDonationAmount)) return toast('Enter whole rupee suggested amounts of ₹1 or more, separated by commas, such as 10, 50, 100.', 'error');
     setBusy(category.slug);
     try {
       await sendAdminRequest('/api/admin/donation-categories', 'PATCH', { slug: category.slug, sort_order: category.sort_order, name: draft.name, description: draft.description, eligibility: draft.eligibility, suggested_amounts: amounts, is_visible: draft.is_visible }, 'Category could not be saved.');

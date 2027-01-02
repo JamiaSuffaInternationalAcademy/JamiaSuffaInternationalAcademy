@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createOrder } from '@/lib/payments/razorpay';
+import { isValidDonationAmount } from '@/lib/payment-fields';
 import { hasBankDetails, paymentConfigFields, type PaymentConfig } from '@/lib/payment-config';
 import { getPublicSupabaseClient, getSupabaseAdminClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/rate-limit';
@@ -27,9 +28,9 @@ export async function POST(request: Request) {
     const email = readOptionalEmail(body.email);
     const mobile = readMobile(body.mobile);
     const category = readText(body.category, 'Donation category', 30);
-    const amount = Number(body.amount);
+    const amount = body.amount;
     if (!category || !['zakat', 'sadaqah', 'general'].includes(category)) throw new Error('Choose a valid donation category.');
-    if (!Number.isSafeInteger(amount) || amount < 100 || amount > 10_000_000) throw new Error('Donation amount must be between Rs 100 and Rs 1,00,00,000.');
+    if (typeof amount !== 'number' || !isValidDonationAmount(amount)) throw new Error('Donation amount must be a whole rupee amount between Rs 1 and Rs 1,00,00,000.');
     const checkoutRequestId = body.checkout_request_id ? readUuid(body.checkout_request_id, 'Checkout request') : randomUUID();
     const publicSupabase = await getPublicSupabaseClient();
     const { data: config } = await publicSupabase.from('donation_payment_config').select(paymentConfigFields).eq('is_published', true).maybeSingle();
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
     }
     if (existing) {
       if (existing.payment_status !== 'pending' && !(method === 'razorpay' && existing.payment_status === 'failed')) throw new Error('This donation attempt has already been processed.');
-      if (existing.payment_method !== method || existing.category_slug !== category || existing.donor_email !== email || existing.amount_paise !== amount * 100) throw new Error('The donation details changed. Please start a new attempt.');
+      if (existing.payment_method !== method || existing.category_slug !== category || existing.donor_email !== email || Number(existing.amount_paise) !== amount * 100) throw new Error('The donation details changed. Please start a new attempt.');
       const online = method === 'razorpay' ? await createOrder('donations', existing.id, checkoutRequestId) : null;
       return Response.json({ donationId: existing.id, checkoutRequestId, amount: Number(existing.amount_paise) / 100, qrCodeUrl: config.qr_code_url, online }, { headers: noStore });
     }

@@ -65,7 +65,8 @@ export default function FeePaymentForm({ categories, onlineEnabled }: { categori
     const result = await response.json() as { error?: string; status?: string; receipt?: string | null };
     if (!response.ok) throw new Error(result.error || 'Payment confirmation could not be checked.');
     if (result.status === 'verified') { setReceipt(result.receipt ?? null); setState('online-success'); setMessage('Your fee payment was received.'); }
-    else { setState('confirming'); setMessage(result.status === 'refunded' ? 'This payment was refunded. Please contact the academy.' : result.status === 'failed' ? 'This payment failed. Please contact the academy before making another attempt.' : 'Your payment is awaiting confirmation. Check its status before paying again.'); }
+    else if (result.status === 'failed') { setConfirmation(null); setState('error'); setMessage('This payment failed. You can retry your payment.'); }
+    else { setState('confirming'); setMessage(result.status === 'refunded' ? 'This payment was refunded. Please contact the academy.' : 'Your payment is awaiting confirmation. Check its status before paying again.'); }
   }
 
   async function retryConfirmation() {

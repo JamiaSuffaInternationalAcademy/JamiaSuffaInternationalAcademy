@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CheckCircle2, LockKeyhole } from 'lucide-react';
-import { AMOUNT_HINT, cleanMobile, isValidAmount, MOBILE_HINT, MOBILE_PATTERN, NAME_HINT, NAME_PATTERN } from '@/lib/payment-fields';
+import { DONATION_AMOUNT_HINT, cleanMobile, isValidDonationAmount, MOBILE_HINT, MOBILE_PATTERN, NAME_HINT, NAME_PATTERN } from '@/lib/payment-fields';
 import PaymentStep from '@/components/payment-step';
 import PaymentMethodPicker, { type PaymentMethod } from '@/components/payment-method-picker';
 import { DonationCategory } from '@/lib/donations';
@@ -26,6 +26,7 @@ export default function DonationForm({ categories, onlineEnabled }: { categories
   const [state, setState] = useState<'idle' | 'saving' | 'submitted' | 'online-success' | 'confirming' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const [checkoutRequestId, setCheckoutRequestId] = useState(() => crypto.randomUUID());
+  const attempt = useRef<{ details: string; id: string } | null>(null);
   const selectedAmount = custom ? Number(custom) || 0 : amount;
   const amounts = categories.find((item) => item.slug === category)?.suggested_amounts ?? [];
 
@@ -33,15 +34,18 @@ export default function DonationForm({ categories, onlineEnabled }: { categories
 
   async function startPayment(event: React.FormEvent) {
     event.preventDefault();
-    if (!isValidAmount(selectedAmount)) {
+    if ((custom !== '' && !/^\d+$/.test(custom)) || !isValidDonationAmount(selectedAmount)) {
       setState('error');
-      setMessage(AMOUNT_HINT);
+      setMessage(DONATION_AMOUNT_HINT);
       return;
     }
     setState('saving');
     setMessage('');
     try {
-      const response = await fetch('/api/donations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, category, amount: selectedAmount, checkout_request_id: checkoutRequestId, method }) });
+      const details = JSON.stringify({ ...form, category, amount: selectedAmount, method });
+      const requestId = attempt.current?.details === details ? attempt.current.id : attempt.current ? crypto.randomUUID() : checkoutRequestId;
+      attempt.current = { details, id: requestId };
+      const response = await fetch('/api/donations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, category, amount: selectedAmount, checkout_request_id: requestId, method }) });
       const result = await response.json() as { error?: string } & Partial<PaymentSession>;
       if (!response.ok || !result.donationId || !result.checkoutRequestId || (method === 'upi' && !result.qrCodeUrl) || result.amount === undefined) throw new Error(result.error || 'Donation could not be started.');
       if (method === 'razorpay') {
@@ -66,9 +70,13 @@ export default function DonationForm({ categories, onlineEnabled }: { categories
     const result = await response.json() as { error?: string; status?: string; receipt?: string | null };
     if (!response.ok) throw new Error(result.error || 'Payment confirmation could not be checked.');
     if (result.status === 'verified') { setReceipt(result.receipt ?? null); setState('online-success'); setMessage('Your donation was received. Thank you.'); }
-    else {
+    else if (result.status === 'failed') {
+      setConfirmation(null);
+      setState('error');
+      setMessage('This payment failed. You can retry your donation.');
+    } else {
       setState('confirming');
-      setMessage(result.status === 'refunded' ? 'This payment has been refunded. Please contact the academy if you need help.' : result.status === 'failed' ? 'This payment failed. Please contact the academy before making another attempt.' : 'Your payment is awaiting confirmation. Please check its status before making another payment.');
+      setMessage(result.status === 'refunded' ? 'This payment has been refunded. Please contact the academy if you need help.' : 'Your payment is awaiting confirmation. Please check its status before making another payment.');
     }
   }
 
@@ -115,7 +123,8 @@ export default function DonationForm({ categories, onlineEnabled }: { categories
     setTransactionId('');
     setProofFile(null);
     setCheckoutRequestId(crypto.randomUUID());
+    attempt.current = null;
   }
 
-  return <div className="donate-form-card"><div className="donate-form-head"><span className="kicker">Make a contribution</span><h2>Support a child’s <em>journey.</em></h2><p>{session ? 'Your details are saved. Make the payment, then submit the UTR.' : 'Complete your details first. Choose an available payment method.'}</p></div>{state === 'online-success' ? <div className="donate-success"><CheckCircle2 size={26}/><h3>{message}</h3>{receipt && <a className="button button-dark" href={receipt}>Download receipt</a>}</div> : state === 'confirming' || (state === 'saving' && confirmation) ? <div className="donate-success"><h3>Checking your payment</h3><p role="status">{message}</p><button className="button button-dark" type="button" disabled={state === 'saving'} onClick={() => void retryConfirmation()}>{state === 'saving' ? 'Checking...' : 'Check payment status'}</button></div> : state === 'submitted' ? <div className="donate-success"><CheckCircle2 size={26}/><h3>{message}</h3><p>The academy team will compare your UTR with the payment statement before issuing a receipt.</p></div> : session ? <PaymentStep amount={session.amount} method={method} qrCodeUrl={session.qrCodeUrl} transactionId={transactionId} onTransactionId={setTransactionId} proofFile={proofFile} onProofFile={setProofFile} saving={state === 'saving'} error={state === 'error' ? message : ''} onSubmit={submitPayment} onBack={changeDetails}/> : <form onSubmit={startPayment} className="donate-form"><h3 className="pay-section-title">Your donation</h3><label>Donation category<select value={category} onChange={(event) => { setCategory(event.target.value as DonationCategory['slug']); setCustom(''); }}>{categories.filter((item) => ['zakat', 'sadaqah', 'general'].includes(item.slug)).map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label><div className="donate-amounts"><span className="donate-label">Amount</span><div>{amounts.map((value) => <button type="button" key={value} className={amount === value && !custom ? 'is-selected' : ''} onClick={() => { setAmount(value); setCustom(''); }}>₹{value.toLocaleString('en-IN')}</button>)}</div><span className="pay-amount"><span aria-hidden="true">₹</span><input inputMode="numeric" aria-label="Custom amount in rupees" placeholder="Or enter another amount" value={custom} onChange={(event) => setCustom(event.target.value.replace(/\D/g, ''))}/></span></div><h3 className="pay-section-title">Your details</h3><div className="donate-form-grid"><label>Name<input required maxLength={120} minLength={2} pattern={NAME_PATTERN} title={NAME_HINT} autoComplete="name" value={form.name} onChange={(event) => update('name', event.target.value)} placeholder="Your name" /></label><label>Mobile number<input required type="tel" inputMode="numeric" pattern={MOBILE_PATTERN} title={MOBILE_HINT} autoComplete="tel" value={form.mobile} onChange={(event) => update('mobile', cleanMobile(event.target.value))} placeholder="10-digit mobile number" /></label><label className="is-wide"><span>Email <span className="field-optional">(optional)</span></span><input type="email" maxLength={254} autoComplete="email" value={form.email} onChange={(event) => update('email', event.target.value)} placeholder="you@example.com" /></label></div><label className="donate-check"><input type="checkbox" checked={form.anonymous} onChange={(event) => setForm((current) => ({ ...current, anonymous: event.target.checked }))}/> Keep my name anonymous in public acknowledgements</label><PaymentMethodPicker value={method} onChange={setMethod} onlineEnabled={onlineEnabled}/><button className="button button-dark" type="submit" disabled={state === 'saving'}>{state === 'saving' ? 'Preparing payment…' : selectedAmount > 0 ? `Continue to payment · ₹${selectedAmount.toLocaleString('en-IN')}` : 'Continue to payment'}</button>{state === 'error' && <p className="donate-error" role="alert">{message}</p>}<small className="donate-secure"><LockKeyhole size={13}/> {method === 'razorpay' ? 'Your payment is confirmed after capture.' : 'Your payment is verified against the academy statement before approval.'}</small></form>}</div>;
+  return <div className="donate-form-card"><div className="donate-form-head"><span className="kicker">Make a contribution</span><h2>Support a child’s <em>journey.</em></h2><p>{session ? 'Your details are saved. Make the payment, then submit the UTR.' : 'Complete your details first. Choose an available payment method.'}</p></div>{state === 'online-success' ? <div className="donate-success"><CheckCircle2 size={26}/><h3>{message}</h3>{receipt && <a className="button button-dark" href={receipt}>Download receipt</a>}</div> : state === 'confirming' || (state === 'saving' && confirmation) ? <div className="donate-success"><h3>Checking your payment</h3><p role="status">{message}</p><button className="button button-dark" type="button" disabled={state === 'saving'} onClick={() => void retryConfirmation()}>{state === 'saving' ? 'Checking...' : 'Check payment status'}</button></div> : state === 'submitted' ? <div className="donate-success"><CheckCircle2 size={26}/><h3>{message}</h3><p>The academy team will compare your UTR with the payment statement before issuing a receipt.</p></div> : session ? <PaymentStep amount={session.amount} method={method} qrCodeUrl={session.qrCodeUrl} transactionId={transactionId} onTransactionId={setTransactionId} proofFile={proofFile} onProofFile={setProofFile} saving={state === 'saving'} error={state === 'error' ? message : ''} onSubmit={submitPayment} onBack={changeDetails}/> : <form onSubmit={startPayment} className="donate-form"><h3 className="pay-section-title">Your donation</h3><label>Donation category<select value={category} onChange={(event) => { setCategory(event.target.value as DonationCategory['slug']); setCustom(''); }}>{categories.filter((item) => ['zakat', 'sadaqah', 'general'].includes(item.slug)).map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label><div className="donate-amounts"><span className="donate-label">Amount</span><div>{amounts.map((value) => <button type="button" key={value} className={amount === value && !custom ? 'is-selected' : ''} onClick={() => { setAmount(value); setCustom(''); }}>₹{value.toLocaleString('en-IN')}</button>)}</div><span className="pay-amount"><span aria-hidden="true">₹</span><input inputMode="numeric" aria-label="Custom amount in rupees" placeholder="Or enter another amount" value={custom} onChange={(event) => setCustom(event.target.value)}/></span></div><h3 className="pay-section-title">Your details</h3><div className="donate-form-grid"><label>Name<input required maxLength={120} minLength={2} pattern={NAME_PATTERN} title={NAME_HINT} autoComplete="name" value={form.name} onChange={(event) => update('name', event.target.value)} placeholder="Your name" /></label><label>Mobile number<input required type="tel" inputMode="numeric" pattern={MOBILE_PATTERN} title={MOBILE_HINT} autoComplete="tel" value={form.mobile} onChange={(event) => update('mobile', cleanMobile(event.target.value))} placeholder="10-digit mobile number" /></label><label className="is-wide"><span>Email <span className="field-optional">(optional)</span></span><input type="email" maxLength={254} autoComplete="email" value={form.email} onChange={(event) => update('email', event.target.value)} placeholder="you@example.com" /></label></div><label className="donate-check"><input type="checkbox" checked={form.anonymous} onChange={(event) => setForm((current) => ({ ...current, anonymous: event.target.checked }))}/> Keep my name anonymous in public acknowledgements</label><PaymentMethodPicker value={method} onChange={setMethod} onlineEnabled={onlineEnabled}/><button className="button button-dark" type="submit" disabled={state === 'saving'}>{state === 'saving' ? 'Preparing payment…' : selectedAmount > 0 ? `Continue to payment · ₹${selectedAmount.toLocaleString('en-IN')}` : 'Continue to payment'}</button>{state === 'error' && <p className="donate-error" role="alert">{message}</p>}<small className="donate-secure"><LockKeyhole size={13}/> {method === 'razorpay' ? 'Your payment is confirmed after capture.' : 'Your payment is verified against the academy statement before approval.'}</small></form>}</div>;
 }
