@@ -23,15 +23,9 @@ export async function POST(request: Request) {
     if (!rate.allowed) return Response.json({ error: 'Too many fee payment attempts. Please wait and try again.' }, { status: 429, headers: { ...noStore, 'Retry-After': String(rate.retryAfter) } });
     const body = await request.json() as Record<string, unknown>;
     const method = readText(body.method, 'Payment method', 20);
-<<<<<<< HEAD
     if (method !== 'upi' && method !== 'bank_transfer' && method !== 'razorpay') throw new Error('Choose a valid payment method.');
-    const studentName = readText(body.student_name, 'Student name', 120);
-    const admissionNumber = readText(body.admission_number, 'Admission number', 60);
-=======
-    if (method !== 'upi' && method !== 'bank_transfer') throw new Error('Choose bank transfer or QR code payment.');
     const studentName = readPersonName(body.student_name, 'Student name');
     const admissionNumber = readText(body.admission_number, 'Enrolment number', 60);
->>>>>>> 96be7452adef1bebec4dd88ef470ba985978158d
     const studentClass = readText(body.student_class, 'Class', 60);
     const guardianName = readPersonName(body.guardian_name, 'Parent or guardian name');
     const guardianEmail = readOptionalEmail(body.guardian_email);
@@ -47,10 +41,10 @@ export async function POST(request: Request) {
     if (!config || (method === 'razorpay' ? !config.razorpay_enabled : method === 'upi' ? !config.qr_code_url : !hasBankDetails(config as PaymentConfig))) throw new Error('This payment method is temporarily unavailable. Please contact the academy.');
     if (!categoryRow) throw new Error('This fee category is not currently available.');
     const adminSupabase = getSupabaseAdminClient();
-<<<<<<< HEAD
     let assignmentId: string | null = null;
     let assignedAmount = 0;
     if (method === 'razorpay') {
+      if (!guardianEmail) throw new Error('Enter the guardian email associated with the fee assignment.');
       assignmentId = readUuid(body.fee_assignment_id, 'Fee assignment code');
       const { data: assignment, error: assignmentError } = await adminSupabase.from('fee_assignments').select('admission_number,guardian_email,fee_category_slug,amount_paise').eq('id', assignmentId).maybeSingle();
       if (assignmentError) {
@@ -67,14 +61,11 @@ export async function POST(request: Request) {
     const requestedAmount = Number(body.amount);
     const amountPaise = method === 'razorpay' ? assignedAmount : categoryRow.amount_paise && !categoryRow.is_amount_editable ? categoryRow.amount_paise : Number.isSafeInteger(requestedAmount) && requestedAmount >= 100 ? requestedAmount * 100 : 0;
     if (!amountPaise || amountPaise > 1_000_000_000) throw new Error('Enter a valid fee amount between Rs 100 and Rs 1,00,00,000.');
-    const { data: existing } = await adminSupabase.from('fee_payments').select('id, payment_status, amount_paise, payment_method, fee_category_slug, guardian_email, admission_number').eq('checkout_request_id', checkoutRequestId).maybeSingle();
-=======
     const { data: existing, error: lookupError } = await adminSupabase.from('fee_payments').select('id, payment_status, amount_paise, payment_method, fee_category_slug, guardian_email, admission_number').eq('checkout_request_id', checkoutRequestId).maybeSingle();
     if (lookupError) {
       logDatabaseError('look up fee payment', lookupError);
       throw new Error('Fee payment could not be recorded. Please try again.');
     }
->>>>>>> 96be7452adef1bebec4dd88ef470ba985978158d
     if (existing) {
       if (existing.payment_status !== 'pending' && !(method === 'razorpay' && existing.payment_status === 'failed')) throw new Error('This fee assignment has already been processed or is awaiting confirmation. Please contact the academy.');
       if (existing.payment_method !== method || existing.fee_category_slug !== category || existing.guardian_email !== guardianEmail || existing.admission_number !== admissionNumber || existing.amount_paise !== amountPaise) throw new Error('The payment details changed. Please start a new attempt.');
@@ -96,18 +87,13 @@ export async function POST(request: Request) {
       note: readText(body.note, 'Note', 300, false),
       ...(assignmentId ? { fee_assignment_id: assignmentId } : {}),
     }).select('id').single();
-<<<<<<< HEAD
     if (error?.code === '23505') throw new Error('This fee assignment is already being processed. Please retry or contact the academy.');
-    if (error || !payment) throw new Error('Fee payment could not be recorded. Please try again.');
-    const online = method === 'razorpay' ? await createOrder('fee_payments', payment.id, checkoutRequestId) : null;
-    return Response.json({ feePaymentId: payment.id, checkoutRequestId, amount: amountPaise / 100, qrCodeUrl: config.qr_code_url, online }, { status: 201, headers: noStore });
-=======
     if (error || !payment) {
       logDatabaseError('record fee payment', error);
       throw new Error('Fee payment could not be recorded. Please try again.');
     }
-    return Response.json({ feePaymentId: payment.id, checkoutRequestId, amount: amountPaise / 100, qrCodeUrl: config.qr_code_url }, { status: 201, headers: noStore });
->>>>>>> 96be7452adef1bebec4dd88ef470ba985978158d
+    const online = method === 'razorpay' ? await createOrder('fee_payments', payment.id, checkoutRequestId) : null;
+    return Response.json({ feePaymentId: payment.id, checkoutRequestId, amount: amountPaise / 100, qrCodeUrl: config.qr_code_url, online }, { status: 201, headers: noStore });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : 'Fee payment could not be submitted.' }, { status: 400, headers: noStore });
   }
@@ -122,11 +108,7 @@ export async function PATCH(request: Request) {
     const checkoutRequestId = readUuid(body.checkoutRequestId, 'Checkout request');
     const transactionId = readPaymentReference(body.transactionId);
     const supabase = getSupabaseAdminClient();
-<<<<<<< HEAD
-    const { data, error } = await supabase.from('fee_payments').update({ transaction_id: transactionId, submitted_reference_key: transactionId?.replace(/\s+/g, '').toUpperCase() }).eq('id', id).eq('checkout_request_id', checkoutRequestId).eq('payment_status', 'pending').in('payment_method', ['upi', 'bank_transfer']).is('transaction_id', null).select('id').maybeSingle();
-=======
-    const { data, error } = await supabase.from('fee_payments').update({ transaction_id: transactionId, submitted_reference_key: transactionId }).eq('id', id).eq('checkout_request_id', checkoutRequestId).eq('payment_status', 'pending').is('transaction_id', null).select('id').maybeSingle();
->>>>>>> 96be7452adef1bebec4dd88ef470ba985978158d
+    const { data, error } = await supabase.from('fee_payments').update({ transaction_id: transactionId, submitted_reference_key: transactionId }).eq('id', id).eq('checkout_request_id', checkoutRequestId).eq('payment_status', 'pending').in('payment_method', ['upi', 'bank_transfer']).is('transaction_id', null).select('id').maybeSingle();
     if (error?.code === '23505') throw new Error('This transaction reference has already been submitted for a fee payment.');
     if (error) {
       logDatabaseError('save fee payment reference', error);

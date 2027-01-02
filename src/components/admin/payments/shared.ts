@@ -1,5 +1,5 @@
 export type PaymentView = 'review' | 'awaiting' | 'verified' | 'failed' | 'all';
-export type PaymentConfigForm = { account_holder_name: string; account_number: string; ifsc_code: string; bank_branch: string; bank_mmid: string; bank_account_type: string; qr_code_url: string; qr_code_file_id: string; is_published: boolean };
+export type PaymentConfigForm = { account_holder_name: string; account_number: string; ifsc_code: string; bank_branch: string; bank_mmid: string; bank_account_type: string; qr_code_url: string; qr_code_file_id: string; is_published: boolean; razorpay_enabled: boolean };
 type BasePayment = { id: string; created_at: string; verified_at: string | null; receipt_number: string | null; receipt_token: string | null; amount_paise: number; payment_status: string; payment_method: string; transaction_id: string | null; payment_proof_file_id: string | null };
 export type FeePayment = BasePayment & { student_name: string; admission_number: string; student_class: string; guardian_name: string; guardian_email: string | null; guardian_mobile: string; fee_category_slug: string; fee_categories?: { name?: string } | null };
 export type Donation = BasePayment & { donor_name: string | null; donor_email: string | null; donor_mobile: string | null; is_anonymous: boolean; category_slug: string; donation_categories?: { name?: string } | null };
@@ -7,12 +7,12 @@ export type Donation = BasePayment & { donor_name: string | null; donor_email: s
 export type PaymentRecord = BasePayment & { title: string; subtitle: string; purpose: string; people: { label: string; value: string | null; href?: string }[]; proofUrl: string; receiptUrl: string };
 export type PaymentKind = 'fee' | 'donation';
 
-export const blankConfig: PaymentConfigForm = { account_holder_name: '', account_number: '', ifsc_code: '', bank_branch: '', bank_mmid: '', bank_account_type: '', qr_code_url: '', qr_code_file_id: '', is_published: false };
+export const blankConfig: PaymentConfigForm = { account_holder_name: '', account_number: '', ifsc_code: '', bank_branch: '', bank_mmid: '', bank_account_type: '', qr_code_url: '', qr_code_file_id: '', is_published: false, razorpay_enabled: false };
 
 /** Empty database fields arrive as null; the form needs text. */
 export function toConfigForm(config: Partial<Record<keyof PaymentConfigForm, string | boolean | null>> | null | undefined): PaymentConfigForm {
   const filled = Object.fromEntries(Object.keys(blankConfig).map((key) => [key, config?.[key as keyof PaymentConfigForm] ?? '']));
-  return { ...blankConfig, ...filled, is_published: config?.is_published === true };
+  return { ...blankConfig, ...filled, is_published: config?.is_published === true, razorpay_enabled: config?.razorpay_enabled === true };
 }
 
 export const rupees = (paise: number) => `₹${(Number(paise) / 100).toLocaleString('en-IN')}`;
@@ -21,6 +21,11 @@ export const shortDate = (value: string) => new Date(value).toLocaleDateString('
 export const dateTime = (value: string) => new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export function paymentState(payment: BasePayment): { label: string; tone: string } {
+  if (payment.payment_method === 'razorpay') {
+    if (payment.payment_status === 'authorized') return { label: 'Authorized', tone: 'awaiting' };
+    if (payment.payment_status === 'pending') return { label: 'Pending', tone: 'awaiting' };
+    if (payment.payment_status === 'failed') return { label: 'Failed', tone: 'failed' };
+  }
   if (payment.payment_status === 'pending') return payment.transaction_id ? { label: 'To review', tone: 'review' } : { label: 'No UTR yet', tone: 'awaiting' };
   if (payment.payment_status === 'verified') return { label: 'Approved', tone: 'verified' };
   if (payment.payment_status === 'failed') return { label: 'Rejected', tone: 'failed' };

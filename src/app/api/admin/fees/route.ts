@@ -6,10 +6,6 @@ import { getSupabaseAdminClient } from '@/lib/supabase/server';
 import { paymentSchemaError } from '@/lib/payments/schema-readiness';
 
 const noStore = { 'Cache-Control': 'no-store' };
-<<<<<<< HEAD
-const statuses = ['pending', 'authorized', 'verified', 'failed', 'refunded', 'cancelled'];
-=======
->>>>>>> 96be7452adef1bebec4dd88ef470ba985978158d
 const feeTypes = ['monthly', 'admission', 'academic', 'other'];
 
 export async function GET(request: Request) {

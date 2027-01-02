@@ -18,7 +18,7 @@ export default function PaymentDialog({ payment, saving, onClose, onReview }: Pr
   }, [onClose]);
 
   const state = paymentState(payment);
-  const pending = payment.payment_status === 'pending';
+  const pending = payment.payment_status === 'pending' && payment.payment_method !== 'razorpay';
   const { proofUrl: proof, receiptUrl: receipt } = payment;
 
   return <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>

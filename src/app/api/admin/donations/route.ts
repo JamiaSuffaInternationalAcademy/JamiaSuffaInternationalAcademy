@@ -13,14 +13,6 @@ export async function GET(request: Request) {
   const view = url.searchParams.get('view');
   const category = url.searchParams.get('category');
   let query = context.supabase.from('donations').select('*, donation_categories(name)', { count: 'exact' });
-<<<<<<< HEAD
-  if (status && ['pending','authorized','verified','failed','refunded','cancelled'].includes(status)) query = query.eq('payment_status', status);
-  if (search) query = query.or(`donor_name.ilike.%${search}%,donor_email.ilike.%${search}%,transaction_id.ilike.%${search}%`);
-  const { data, error, count } = await query.order('created_at', { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1);
-  if (error) return Response.json({ error: 'Donations could not be loaded.' }, { status: 500 });
-  const { data: totals, error: totalsError } = await context.supabase.rpc('donation_verified_totals').single();
-  if (totalsError || !totals) return Response.json({ error: 'Donation totals could not be loaded.' }, { status: 500 });
-=======
   // A pending donation can only be approved once the donor has submitted a UTR.
   if (view === 'review') query = query.eq('payment_status', 'pending').not('transaction_id', 'is', null);
   else if (view === 'awaiting') query = query.eq('payment_status', 'pending').is('transaction_id', null);
@@ -37,7 +29,6 @@ export async function GET(request: Request) {
     countRows(),
   ]);
   if (error || totalsError || !totals || review.error || awaiting.error || failed.error || all.error) return Response.json({ error: 'Donations could not be loaded.' }, { status: 500, headers: noStore });
->>>>>>> 96be7452adef1bebec4dd88ef470ba985978158d
   const verifiedTotals = totals as { verified_count: number; verified_amount: number };
   const verifiedCount = Number(verifiedTotals.verified_count);
   return Response.json({
