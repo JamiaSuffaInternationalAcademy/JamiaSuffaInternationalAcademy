@@ -322,6 +322,7 @@ const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   admissions_cta_href: 'Admissions button link',
   admissions_open: 'Admissions are currently open',
   admission_session: 'Admission session',
+  terms_intro: 'Donation terms introduction',
   islamic_points: 'Islamic studies highlights (one per line)',
   vision: 'Vision statement',
   mission: 'Mission statement',

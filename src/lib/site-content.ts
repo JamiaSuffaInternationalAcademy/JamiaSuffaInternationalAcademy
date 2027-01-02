@@ -468,6 +468,9 @@ DEFAULT_PAGE_CONTENT['campus-facilities'] = {
   hero_intro: 'Explore the classrooms, hostel, library, prayer, dining and study spaces that shape Jamia Suffa’s educational environment.',
   hero_image: '/campus-facilities.webp',
 };
+DEFAULT_PAGE_CONTENT.donate = {
+  terms_intro: 'For donors wishing to avail tax benefits under Section 80G of the Income Tax Act, the following conditions apply:',
+};
 
 export function getPageContent(pageSlug: string, content: Record<string, unknown> | null | undefined): Record<string, PageContentValue> {
   const defaults = DEFAULT_PAGE_CONTENT[pageSlug as PageSlug] ?? {};
